@@ -1,6 +1,7 @@
 # MIRATEA — REGISTRO DE EXPERIMENTOS COMERCIALES
 
 ## EXP-001: Experimento de Disposición a Pago (Pricing Framing)
+- **Alcance:** Solo familias posteriores a las 20 familias beta (que son gratis de por vida, ver DEC-003).
 - **Variante A:** 4,99 €/mes (Plan Esencial)
 - **Variante B:** 7,99 €/mes (Plan Recomendado)
 - **Variante C:** 9,99 €/mes (Plan Completo)

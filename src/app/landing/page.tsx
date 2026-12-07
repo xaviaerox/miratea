@@ -420,7 +420,7 @@ export default function LandingPage() {
                 <div className="space-y-1">
                   <div className="flex items-baseline gap-2">
                     <span className="line-through text-teal-300/50 decoration-amber-300/80 decoration-1 text-2xl font-medium tracking-tight">
-                      {billingCycle === 'monthly' ? '4,99 €' : '3,99 €'}
+                      {billingCycle === 'monthly' ? '4,99 €' : '3,33 €'}
                     </span>
                     <span className="text-4xl sm:text-5xl font-extrabold text-white">
                       0 €
@@ -434,7 +434,7 @@ export default function LandingPage() {
               ) : (
                 <div className="flex items-baseline gap-2">
                   <span className="text-4xl font-extrabold text-white">
-                    {billingCycle === 'monthly' ? '4,99 €' : '3,99 €'}
+                    {billingCycle === 'monthly' ? '4,99 €' : '3,33 €'}
                   </span>
                   <span className="text-xs text-teal-200">/ mes</span>
                 </div>
@@ -593,7 +593,7 @@ export default function LandingPage() {
                   <h3 className="text-xl font-bold font-display">Solicitar Acceso Early Family</h3>
                 </div>
                 <p className="text-xs text-stone-600">
-                  Únete a la cohorte fundadora (10-20 familias) con condiciones especiales de precio vitalicio.
+                  Únete a las 20 familias beta: MIRATEA completo gratis de por vida, como agradecimiento por ayudarnos a mejorarla.
                 </p>
 
                 <div className="space-y-1">

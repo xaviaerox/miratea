@@ -3,6 +3,25 @@
 All notable changes to the **MIRATEA** project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.6.0] - 2026-12-07 (Beta Families & Web Traffic Analytics Release)
+
+### Changed
+- **Familias beta gratis de por vida (DEC-003)**: las 20 primeras familias son beta testers con MIRATEA completo a 0 € para siempre, como agradecimiento. Alineados la landing, `EARLY_FAMILY_OFFER.md`, `DECISIONS.md`, `EXPERIMENTS.md` y `PROJECT_CONTEXT.md` (se elimina el "precio fundador" de pago).
+- **Eventos de uso dentro de la app**: `PostHogAnalyticsProvider` solo envía con opt-in explícito (`NEXT_PUBLIC_POSTHOG_PRODUCT_EVENTS=true`). La actividad de niños y padres no sale a terceros por defecto.
+- `CACHE_NAME` actualizado a `miratea-v1.6.0` en `public/sw.js`.
+
+### Added
+- **Medición de tráfico web en páginas públicas (`webTraffic.ts`, `WebTrafficTracker.tsx`)** con `posthog-js` en PostHog EU, modo sin cookies, sin perfiles, sin autocaptura ni grabación. Registra visitas, origen (referrer y UTM), dispositivo y país aproximado solo en landing, registro, login, invitación, ayuda y páginas legales.
+- **Despliegue**: `deploy.yml` inyecta `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` y `NEXT_PUBLIC_SENTRY_DSN` (antes no se pasaban al build, por lo que PostHog y Sentry nunca enviaban datos en producción).
+- **Legal**: nueva sección "Estadísticas de Visitas a la Web Pública" en `/privacy` y mención en `/cookies`.
+- **Tests**: `webTraffic.test.ts` (rutas medidas y excluidas, limpieza de parámetros de URL).
+
+### Fixed
+- La redirección de `/` a `/landing` perdía los parámetros `utm_*`, lo que impedía saber qué visitas venían de Instagram.
+- El plan anual mostraba 3,99 €/mes; 39,99 €/año equivalen a 3,33 €/mes.
+
+---
+
 ## [1.5.0] - 2026-12-07 (Winter Season & Seasonal Gifts Release)
 
 ### Added

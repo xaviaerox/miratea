@@ -11,8 +11,15 @@ export class PostHogAnalyticsProvider implements IAnalyticsProvider {
   private apiKey = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN || process.env.NEXT_PUBLIC_POSTHOG_KEY;
   private apiHost = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://eu.i.posthog.com';
 
+  /**
+   * Los eventos de uso dentro de la app (niños y padres) NO se envían a PostHog salvo opt-in explícito
+   * (`NEXT_PUBLIC_POSTHOG_PRODUCT_EVENTS=true`). La analítica de producto vive en Supabase (`analytics_events`).
+   * El tráfico de páginas públicas se mide aparte en `webTraffic.ts`.
+   */
+  private productEventsEnabled = process.env.NEXT_PUBLIC_POSTHOG_PRODUCT_EVENTS === 'true';
+
   private sendCapture(event: string, properties?: Record<string, unknown>, distinctId?: string): void {
-    if (!this.apiKey) return;
+    if (!this.apiKey || !this.productEventsEnabled) return;
 
     try {
       const endpoint = `${this.apiHost.replace(/\/$/, '')}/capture/`;

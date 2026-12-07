@@ -37,7 +37,7 @@ export default function CookiesPage() {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-stone-900">1. Ausencia de Cookies Rastreadoras o Publicitarias</h2>
             <p className="text-sm leading-relaxed">
-              MIRATEA <strong>no utiliza cookies de terceros para perfilado publicitario, venta de datos ni rastro comercial</strong>. No incluimos píxeles publicitarios ni rastreadores invasivos.
+              MIRATEA <strong>no utiliza cookies de terceros para perfilado publicitario, venta de datos ni rastro comercial</strong>. No incluimos píxeles publicitarios ni rastreadores invasivos. Para contar las visitas a las páginas públicas usamos PostHog en modo sin cookies, que no guarda nada en tu dispositivo.
             </p>
           </section>
 

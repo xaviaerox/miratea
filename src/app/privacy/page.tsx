@@ -69,7 +69,14 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold text-stone-900">5. Derechos del Usuario y Portabilidad (RGPD Art. 20)</h2>
+            <h2 className="text-xl font-bold text-stone-900">5. Estadísticas de Visitas a la Web Pública</h2>
+            <p className="text-sm leading-relaxed">
+              Para saber cuántas personas visitan nuestras páginas públicas (inicio, registro, acceso, ayuda y páginas legales) y desde dónde llegan, usamos PostHog (servidores en la Unión Europea) en modo sin cookies: no guardamos cookies ni datos en tu navegador y no creamos perfiles personales. Se registra la página visitada, la web o campaña de origen, el tipo de dispositivo y navegador y el país aproximado. Estas estadísticas no se recogen dentro de la aplicación familiar ni infantil, y nunca incluyen datos de menores.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-xl font-bold text-stone-900">6. Derechos del Usuario y Portabilidad (RGPD Art. 20)</h2>
             <p className="text-sm leading-relaxed">
               El perfil parental puede ejercer en todo momento sus derechos de acceso, rectificación, supresión, limitación y eliminación completa de cuenta. Asimismo, dispone de la exportación nativa de todos sus datos e informes clínicos en formatos estructurados PDF, CSV y JSON desde su panel.
             </p>

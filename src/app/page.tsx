@@ -10,7 +10,12 @@ export default function RootPage() {
 
   useEffect(() => {
     if (loading) return;
-    if (!session) { router.replace('/landing'); return; }
+    if (!session) {
+      // Conserva los parámetros (p. ej. utm_source=instagram) para atribuir bien el origen de la visita.
+      const search = typeof window !== 'undefined' ? window.location.search : '';
+      router.replace(`/landing${search}`);
+      return;
+    }
     const { profile } = session;
     if (!profile.onboarding_complete && profile.role === 'child') {
       router.replace('/onboarding/companion');

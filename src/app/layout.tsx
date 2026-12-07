@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Providers } from '@/components/Providers';
 import { PwaUpdater } from '@/components/PwaUpdater';
+import { WebTrafficTracker } from '@/components/analytics/WebTrafficTracker';
 import { OfflineSyncListener } from '@/components/offline/OfflineSyncListener';
 
 export const metadata: Metadata = {
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Providers>
         <OfflineSyncListener />
         <PwaUpdater />
+        <WebTrafficTracker />
       </body>
     </html>
   );

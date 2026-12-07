@@ -13,11 +13,11 @@
   2. **Niños y Menores**: Entorno lúdico y tranquilo con apoyo de la mascota inmutable *Lumi*.
   3. **Profesionales y Terapeutas**: Seguimiento clínico, análisis de evolución y exportación de informes.
   4. **Administración de Centros (Roadmap v2.0)**: Gobernanza, gestión de permisos y roles sociosanitarios en red.
-* **Estado del proyecto**: Producción / Winter Season & Seasonal Gifts Release v1.5.0.
-* **Nivel de madurez**: Alto (10/10) — 100% verificado sin errores TypeScript, 0 warnings ESLint, 171/171 tests pasando (34 test files), Dominio canónico oficial `miratea.es` integrado con GitHub Pages, CNAME permanente y rutas raíz (`/`).
+* **Estado del proyecto**: Producción / Beta Families & Web Traffic Analytics Release v1.6.0.
+* **Nivel de madurez**: Alto (10/10) — 100% verificado sin errores TypeScript, 0 warnings ESLint, 175/175 tests pasando (35 test files), Dominio canónico oficial `miratea.es` integrado con GitHub Pages, CNAME permanente y rutas raíz (`/`).
 * **Dominio de Producción**: `https://miratea.es` (Apex y `www.miratea.es` sincronizados con DNS de IONOS).
 * **Repositorio**: `xaviaerox/miratea-app` (Ruta local: `c:\Users\Xaviaerox\Documents\GitHub\mira-app`).
-* **Versión actual**: `1.5.0` (Winter Season & Seasonal Gifts Release v1.5.0).
+* **Versión actual**: `1.6.0` (Beta Families & Web Traffic Analytics Release v1.6.0).
 * **Última actualización**: 2026-12-07.
 
 ---
@@ -251,7 +251,7 @@ miratea-app/
 7. **Modales de Aventuras y Metas**: Los modales de propuesta de aventuras (`GoalProposalModal`) utilizan obligatoriamente el diseño cálido sensorial de MIRATEA (`#FAF9F7`, bordes suaves, sombras `shadow-2xl`, botones Warm Bloom), permitiendo la selección de 2..6 pasos, botón `+ Añadir otro paso` dinámico y desintegrador de IA con Lumi.
 8. **Organización Centralizada de Ajustes**: Los ajustes globales de accesibilidad (Fuente de Lectura Adaptada OpenDyslexic y Menos Efectos y Animaciones) residen de forma unificada en la Pestaña de Ajustes (`Tab 5 / profile`). La barra superior del header se mantiene limpia y libre de botones duplicados.
 9. **Deducción de Sparks Anti-Abuso (SQL Trigger)**: La deducción de Sparks al desmarcar o borrar un registro de rutina completada es una medida de seguridad anti-abuso deliberada ejecutada en base de datos (`on_routine_deletion()`), que revierte la transacción en el libro contable de la familia para evitar la generación ilimitada de moneda por marcado/desmarcado repetitivo.
-10. **Garantía Early Access Vitalicia (Primeras 20 Familias)**: Las primeras 20 familias creadas en la plataforma obtienen automáticamente y de por vida el plan `early_access` a coste 0 € con todas las funcionalidades Premium activadas (IA de metas ilimitada, informes clínicos e historias interactivas). Al alcanzar las 20 familias, las siguientes acceden con plan `free` (Core) y opción de suscripción de pago mediante Stripe.
+10. **Garantía Early Access Vitalicia (Primeras 20 Familias Beta)**: Las primeras 20 familias creadas en la plataforma son familias beta (beta testers) y obtienen automáticamente y de por vida el plan `early_access` a coste 0 € con todas las funcionalidades Premium activadas, como agradecimiento por ayudar a mejorar MIRATEA (DEC-003; no existe precio fundador de pago para esta cohorte) (IA de metas ilimitada, informes clínicos e historias interactivas). Al alcanzar las 20 familias, las siguientes acceden con plan `free` (Core) y opción de suscripción de pago mediante Stripe.
 11. **Diferenciación Determinista de Puertas de Entrada (Access Flows)**:
     - **Formulario Modal de la Landing (`early_family_leads`)**: Actúa como canal de captación y lista de espera para consultas previas. NO crea cuenta, NO crea registro en `families` ni inicia sesión (muestra confirmación de contacto en 24h).
     - **Registro Formal (`/signup`)**: Flujo de onboarding legal en 2 fases con verificación explícita de patria potestad/tutela legal. Crea el usuario `auth.users`, la entidad `families`, el perfil `profiles` parental e inicializa la suscripción (asignando `early_access` si es de las primeras 20), redirigiendo inmediatamente a `/dashboard`.
@@ -357,7 +357,16 @@ Implementado en `privacy.guard.ts`:
 * Al recuperar conexión (`window.addEventListener('online')`), se vacía automáticamente la cola de forma no bloqueante hacia Supabase.
 * Todos los métodos de `analytics` son **fail-safe**: si un proveedor externo falla o arroja una excepción, la UI de MIRATEA continúa funcionando sin degradación.
 
-### 6. Variables de Entorno de Telemetría (.env.local)
+### 6. Tráfico Web de Páginas Públicas (v1.6.0)
+* **Módulo**: `src/infrastructure/analytics/webTraffic.ts` + `src/components/analytics/WebTrafficTracker.tsx` (montado en el layout raíz).
+* **Qué mide**: visitas (`$pageview` / `$pageleave`), origen (referrer y parámetros `utm_*`), dispositivo, navegador y país aproximado, con el SDK oficial `posthog-js` en PostHog EU.
+* **Dónde**: SOLO en rutas públicas (`/landing`, `/login`, `/signup`, `/join`, `/ayuda`, `/privacy`, `/terms`, `/cookies`). `before_send` descarta cualquier evento fuera de ellas. Nunca en `/home`, `/dashboard` ni ninguna vista infantil o parental.
+* **Privacidad**: `cookieless_mode: 'always'` (sin cookies ni localStorage; hash diario en servidor), `person_profiles: 'never'`, sin autocaptura, sin grabación de sesión, sin encuestas ni flags. De las URLs solo se conservan los `utm_*`. Divulgado en `/privacy` (sección 5) y `/cookies`.
+* **Atribución**: la redirección de `/` a `/landing` conserva la query string. Enlaces de Instagram con UTM, p. ej. `https://miratea.es/landing?utm_source=instagram&utm_medium=bio&utm_campaign=perfil`.
+* **Eventos de uso dentro de la app**: el proveedor HTTP `PostHogAnalyticsProvider` queda desactivado salvo opt-in explícito (`NEXT_PUBLIC_POSTHOG_PRODUCT_EVENTS=true`); la analítica de producto vive en Supabase (`analytics_events`).
+* **Puesta en marcha**: secretos de GitHub `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` y `NEXT_PUBLIC_SENTRY_DSN` (inyectados en `.github/workflows/deploy.yml`) y activar "Cookieless server hash mode" en el proyecto PostHog. `NEXT_PUBLIC_POSTHOG_DEBUG=true` solo para pruebas locales.
+
+### 7. Variables de Entorno de Telemetría (.env.local)
 ```env
 # Telemetría & Observabilidad Técnica (Sentry / Fail-Safe)
 NEXT_PUBLIC_SENTRY_DSN=
@@ -365,6 +374,8 @@ NEXT_PUBLIC_SENTRY_DSN=
 # Analítica de Producto (PostHog EU Cloud / Desacoplado Zero-PII)
 NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN=
 NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
+# Opcional: enviar también eventos de uso de la app a PostHog (desactivado por defecto)
+NEXT_PUBLIC_POSTHOG_PRODUCT_EVENTS=false
 ```
 
 # Rendimiento
@@ -378,7 +389,7 @@ NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
 # Estado Actual
 
 * **Funcionalidades Completadas**: 100% del core de la aplicación (Rutinas, Rincón de Calma, Diario Emocional, Informes PDF, Brandbook interactivo).
-* **Calidad de Código**: 0 errores de TypeScript, 0 advertencias de ESLint, 171/171 pruebas unitarias pasando (34 archivos).
+* **Calidad de Código**: 0 errores de TypeScript, 0 advertencias de ESLint, 175/175 pruebas unitarias pasando (35 archivos).
 * **Temporada activa**: Navidad 2026 (1 dic 2026 – 6 ene 2027) con decoración opcional y regalo de agradecimiento único.
 
 ---
@@ -588,6 +599,11 @@ NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
   - Sección "Logros especiales" en Ajustes. Sin migraciones de base de datos.
   - Suite de tests: 171/171 en 34 archivos (nuevo `seasonalEvents.test.ts`). SW en `miratea-v1.5.0`.
 
+* **Fase 14 (Beta Families & Web Traffic Analytics v1.6.0)** — 2026-12-07:
+  - Las 20 primeras familias son familias beta con MIRATEA gratis de por vida (DEC-003); oferta, landing y documentos comerciales alineados. Corregido el precio mensual equivalente del plan anual (3,33 €).
+  - Medición de tráfico web solo en páginas públicas con PostHog EU sin cookies; conservación de UTM en la redirección raíz; secretos de PostHog y Sentry inyectados en el despliegue; política de privacidad y de cookies actualizadas.
+  - Suite de tests: 175/175 en 35 archivos (nuevo `webTraffic.test.ts`). SW en `miratea-v1.6.0`.
+
 ---
 
 # Convenciones del Proyecto
@@ -608,4 +624,4 @@ NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
 
 # Resumen Ejecutivo
 
-**MIRATEA by Solutech** es una plataforma digital de autorregulación emocional y autonomía para menores en el Espectro Autista (TEA), TDAH y sus familias. Construida con **Next.js 16**, **TypeScript** y **Supabase PostgreSQL**, ofrece rutinas visuales amables, un Rincón de Calma con respiración guiada sonora (432Hz), descomposición de metas mediante IA con protección PII, suscripciones y pasarela Stripe con plazas Early Access reales y exportación de informes clínicos en PDF. El proyecto cuenta con un estado de madurez de **Production Release v1.5.0**, verificado con 0 errores de tipado, 0 advertencias de linter y 171/171 pruebas unitarias superadas.
+**MIRATEA by Solutech** es una plataforma digital de autorregulación emocional y autonomía para menores en el Espectro Autista (TEA), TDAH y sus familias. Construida con **Next.js 16**, **TypeScript** y **Supabase PostgreSQL**, ofrece rutinas visuales amables, un Rincón de Calma con respiración guiada sonora (432Hz), descomposición de metas mediante IA con protección PII, suscripciones y pasarela Stripe con plazas Early Access reales y exportación de informes clínicos en PDF. El proyecto cuenta con un estado de madurez de **Production Release v1.6.0**, verificado con 0 errores de tipado, 0 advertencias de linter y 175/175 pruebas unitarias superadas.
