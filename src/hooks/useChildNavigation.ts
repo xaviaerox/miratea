@@ -41,6 +41,24 @@ export function useChildNavigation() {
     });
   };
 
+  // Decoración de temporada (Navidad): activada por defecto, desactivable en Ajustes.
+  const [seasonalDecor, setSeasonalDecorState] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('mira_seasonal_decor') !== 'false';
+    }
+    return true;
+  });
+
+  const toggleSeasonalDecor = () => {
+    setSeasonalDecorState((prev) => {
+      const next = !prev;
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('mira_seasonal_decor', String(next));
+      }
+      return next;
+    });
+  };
+
   useEffect(() => {
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       queueMicrotask(() => setSilentModeState(true));
@@ -60,6 +78,8 @@ export function useChildNavigation() {
     setSelectedWorld,
     silentMode,
     toggleSilentMode,
+    seasonalDecor,
+    toggleSeasonalDecor,
     greeting,
   };
 }

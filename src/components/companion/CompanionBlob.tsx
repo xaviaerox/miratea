@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import { cn } from '@/lib/utils';
 import type { CompanionStage } from '@/types';
-import { COMPANION_THEME_COLORS } from '@/lib/customization/CustomizationItems';
+import { COMPANION_THEME_COLORS, SNOWFLAKE_THEMES } from '@/lib/customization/CustomizationItems';
 
 interface CompanionBlobProps {
   stage: CompanionStage;
@@ -30,6 +30,7 @@ function getAccessoryStyle(emoji: string, px: number, stage?: CompanionStage) {
   const hasGradCap = emoji.includes('🎓');
   const hasRibbon = emoji.includes('🎀');
   const hasHeadphones = emoji.includes('🎧');
+  const hasScarf = emoji.includes('🧣');
 
   // Stage vertical adjustments (egg is shorter, radiant is taller)
   const isEgg = stage === 'egg';
@@ -55,6 +56,10 @@ function getAccessoryStyle(emoji: string, px: number, stage?: CompanionStage) {
     left = 'auto';
     right = '12%';
     transform = 'rotate(15deg)';
+  } else if (hasScarf) {
+    fontSize = px * 0.4;
+    top = isEgg ? '60%' : '56%';
+    transform = 'translateX(-50%) rotate(-6deg)';
   } else if (hasHeadphones) {
     fontSize = px * 0.72;
     top = isEgg ? '0%' : '-6%';
@@ -157,8 +162,10 @@ export const CompanionBlob = memo(function CompanionBlob({
     ? (ANIMATION_CLASSES[animationCue] ?? STAGE_ANIMATION[stage])
     : STAGE_ANIMATION[stage];
 
-  const glowId = `glow-${stage}-${size}`;
-  const gradId = `grad-${stage}-${size}`;
+  // Ids únicos por piel: si varios compañeros comparten página (armario, regalo), cada uno usa su degradado.
+  const themeKey = customTheme && COMPANION_THEME_COLORS[customTheme] ? customTheme : 'base';
+  const glowId = `glow-${stage}-${size}-${themeKey}`;
+  const gradId = `grad-${stage}-${size}-${themeKey}`;
 
   return (
     <div
@@ -240,6 +247,26 @@ export const CompanionBlob = memo(function CompanionBlob({
           fill={`url(#${gradId})`}
           filter={stage === 'glow' || stage === 'radiant' ? `url(#${glowId})` : undefined}
         />
+
+        {customTheme && SNOWFLAKE_THEMES.has(customTheme) && (
+          <g fill="none" stroke="white" strokeLinecap="round" opacity="0.7" aria-hidden="true">
+            {[
+              { x: 26, y: 30, r: 4 },
+              { x: 74, y: 34, r: 3 },
+              { x: 70, y: 70, r: 3.5 },
+              { x: 30, y: 72, r: 2.5 },
+            ].map((f, i) => (
+              <g key={i} transform={`translate(${f.x},${f.y})`} strokeWidth="0.9">
+                <line x1={-f.r} y1="0" x2={f.r} y2="0" />
+                <line x1={-f.r / 2} y1={-f.r * 0.87} x2={f.r / 2} y2={f.r * 0.87} />
+                <line x1={-f.r / 2} y1={f.r * 0.87} x2={f.r / 2} y2={-f.r * 0.87} />
+              </g>
+            ))}
+            <circle cx="50" cy="20" r="1.2" fill="white" stroke="none" opacity="0.8" />
+            <circle cx="18" cy="52" r="1" fill="white" stroke="none" opacity="0.6" />
+            <circle cx="82" cy="54" r="1" fill="white" stroke="none" opacity="0.6" />
+          </g>
+        )}
 
         {stage === 'egg' && (
           <>

@@ -3,6 +3,30 @@
 All notable changes to the **MIRATEA** project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.5.0] - 2026-12-07 (Winter Season & Seasonal Gifts Release)
+
+### Added
+- **Tema navideño opcional (`src/components/seasonal/SeasonalAtmosphere.tsx`)**: aura invernal suave y nieve lenta en `/home` del 1 de diciembre al 6 de enero. La nieve queda quieta con "Menos Efectos y Animaciones" o `prefers-reduced-motion`, y la decoración se puede desactivar en Ajustes ("Decoración de Navidad").
+- **Regalo de agradecimiento Navidad 2026 (`src/lib/seasonal/seasonalEvents.ts`, `src/hooks/useSeasonalGift.ts`)**: cada perfil infantil que abre MIRATEA durante la temporada recibe, una sola vez y sin condiciones:
+  - Logro **Estrella de Invierno 2026** 🌟, visible en la nueva sección "Logros especiales" de Ajustes.
+  - Piel exclusiva de Lumi **Aurora Invernal** ❄️ (azul de noche de invierno con copos de luz dibujados en `CompanionBlob`).
+  - Accesorio exclusivo **Bufanda de Invierno** 🧣 para el avatar y el compañero.
+  - **25 Sparks ✦** de regalo.
+- **Tarjeta de regalo (`SeasonalGiftOverlay`)** con diseño sensorial cálido (`#FAF9F7`, `shadow-2xl`, botón Warm Bloom) y opción de ponerle la piel a Lumi en 1 clic.
+- **Objetos exclusivos en el armario**: nuevo campo `exclusive` en `CustomizationItem`; no se venden y solo aparecen si ya se tienen (`getVisibleItems`), con la etiqueta "❄ Regalo de Navidad 2026".
+- **Tests**: `src/lib/__tests__/seasonalEvents.test.ts` (ventana de temporada, entrega única, exclusividad, terminología Sparks).
+
+### Fixed
+- **Colisión de degradados en `CompanionBlob`**: los ids del degradado SVG incluyen ahora la piel, de modo que dos compañeros en la misma pantalla (armario, tarjeta de regalo) ya no muestran el color del otro.
+
+### Changed
+- `CACHE_NAME` actualizado a `miratea-v1.5.0` en `public/sw.js`.
+
+### Notes
+- Sin migraciones: los desbloqueos se guardan en `profile.unlocked_accessories` y los Sparks ✦ usan `ISparkAdapter.awardBonus`, compatible con Static y Supabase.
+
+---
+
 ## [1.4.0] - 2026-09-12 (Stripe Subscriptions & Early Access 20-Families Live Counter Release)
 
 ### Added

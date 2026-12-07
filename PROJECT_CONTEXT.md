@@ -13,12 +13,12 @@
   2. **Niños y Menores**: Entorno lúdico y tranquilo con apoyo de la mascota inmutable *Lumi*.
   3. **Profesionales y Terapeutas**: Seguimiento clínico, análisis de evolución y exportación de informes.
   4. **Administración de Centros (Roadmap v2.0)**: Gobernanza, gestión de permisos y roles sociosanitarios en red.
-* **Estado del proyecto**: Producción / Stripe Subscriptions & Early Access 20-Families Live Counter Release v1.4.0.
-* **Nivel de madurez**: Alto (10/10) — 100% verificado sin errores TypeScript, 0 warnings ESLint, 164/164 tests pasando (33 test files), Dominio canónico oficial `miratea.es` integrado con GitHub Pages, CNAME permanente y rutas raíz (`/`).
+* **Estado del proyecto**: Producción / Winter Season & Seasonal Gifts Release v1.5.0.
+* **Nivel de madurez**: Alto (10/10) — 100% verificado sin errores TypeScript, 0 warnings ESLint, 171/171 tests pasando (34 test files), Dominio canónico oficial `miratea.es` integrado con GitHub Pages, CNAME permanente y rutas raíz (`/`).
 * **Dominio de Producción**: `https://miratea.es` (Apex y `www.miratea.es` sincronizados con DNS de IONOS).
 * **Repositorio**: `xaviaerox/miratea-app` (Ruta local: `c:\Users\Xaviaerox\Documents\GitHub\mira-app`).
-* **Versión actual**: `1.4.0` (Stripe Subscriptions & Early Access 20-Families Live Counter Release v1.4.0).
-* **Última actualización**: 2026-09-12.
+* **Versión actual**: `1.5.0` (Winter Season & Seasonal Gifts Release v1.5.0).
+* **Última actualización**: 2026-12-07.
 
 ---
 
@@ -258,6 +258,8 @@ miratea-app/
     - **Inicio de Sesión (`/login`)**: Autentica credenciales existentes con enrutamiento inteligente por rol, proporciona acceso instantáneo sin registro vía "Modo Demo 1-Clic" y enlace de bienvenida para códigos de invitación (`/join`).
 12. **Gestión Centralizada de Credenciales (.env Maestro)**: Todas las claves de API, tokens de acceso y credenciales compartidas con el agente deben ser almacenadas y mantenidas de forma inmediata y obligatoria en el archivo de entorno centralizado ubicado en `C:\Users\xavia\Documents\GitHub\.env`, asegurando su preservación fuera del repositorio de Git y su disponibilidad transversal para todos los proyectos.
 
+13. **Temporadas y Regalos de Agradecimiento (Seasonal Events)**: La lógica vive en `src/lib/seasonal/seasonalEvents.ts`. La temporada navideña va del 1 de diciembre al 6 de enero. Los regalos se entregan solos al abrir `/home` con un perfil infantil durante la temporada, una única vez (`useSeasonalGift`), sin tareas, cuentas atrás ni mensajes de urgencia, y se conservan para siempre. Persistencia sin migraciones: los ids de objetos y del logro se añaden a `profile.unlocked_accessories` (Static y Supabase) y los Sparks ✦ de regalo usan `ISparkAdapter.awardBonus` (`source_type: parent_bonus`). Los objetos `exclusive: true` de `CUSTOMIZATION_ITEMS` no se venden y solo aparecen en el armario si ya se tienen (`getVisibleItems`). Cada año define sus propios objetos en `SEASONAL_GIFTS`; un año sin entrada solo muestra decoración. La decoración (`SeasonalAtmosphere`) se desactiva en Ajustes (`mira_seasonal_decor`) y la nieve queda quieta con "Menos Efectos y Animaciones" o `prefers-reduced-motion`.
+
 ---
 
 # Configuración
@@ -376,7 +378,8 @@ NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
 # Estado Actual
 
 * **Funcionalidades Completadas**: 100% del core de la aplicación (Rutinas, Rincón de Calma, Diario Emocional, Informes PDF, Brandbook interactivo).
-* **Calidad de Código**: 0 errores de TypeScript, 0 advertencias de ESLint, 50/50 pruebas unitarias pasando.
+* **Calidad de Código**: 0 errores de TypeScript, 0 advertencias de ESLint, 171/171 pruebas unitarias pasando (34 archivos).
+* **Temporada activa**: Navidad 2026 (1 dic 2026 – 6 ene 2027) con decoración opcional y regalo de agradecimiento único.
 
 ---
 
@@ -579,6 +582,12 @@ NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
   - Gobernanza estricta de credenciales en `C:\Users\xavia\Documents\GitHub\.env` como Single Source of Truth para API keys y tokens.
   - Gobernanza PWA y suite de tests: 164/164 pruebas superadas en 33 archivos, build estático limpio y SW en `miratea-v1.4.0`.
 
+* **Fase 13 (Winter Season & Seasonal Gifts v1.5.0)** — 2026-12-07:
+  - Tema navideño opcional en `/home`: aura invernal y nieve lenta (`SeasonalAtmosphere`), etiqueta "❄ Felices fiestas" y ajuste "Decoración de Navidad" en la Pestaña de Ajustes (`Tab 5 / profile`).
+  - Regalo único Navidad 2026 para perfiles infantiles: logro "Estrella de Invierno 2026", piel exclusiva de Lumi "Aurora Invernal" (con copos de luz en `CompanionBlob`), accesorio exclusivo "Bufanda de Invierno" y 25 Sparks ✦ (`SeasonalGiftOverlay`, `useSeasonalGift`).
+  - Sección "Logros especiales" en Ajustes. Sin migraciones de base de datos.
+  - Suite de tests: 171/171 en 34 archivos (nuevo `seasonalEvents.test.ts`). SW en `miratea-v1.5.0`.
+
 ---
 
 # Convenciones del Proyecto
@@ -599,4 +608,4 @@ NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
 
 # Resumen Ejecutivo
 
-**MIRATEA by Solutech** es una plataforma digital de autorregulación emocional y autonomía para menores en el Espectro Autista (TEA), TDAH y sus familias. Construida con **Next.js 16**, **TypeScript** y **Supabase PostgreSQL**, ofrece rutinas visuales amables, un Rincón de Calma con respiración guiada sonora (432Hz), descomposición de metas mediante IA con protección PII, suscripciones y pasarela Stripe con plazas Early Access reales y exportación de informes clínicos en PDF. El proyecto cuenta con un estado de madurez de **Production Release v1.4.0**, verificado con 0 errores de tipado, 0 advertencias de linter y 164/164 pruebas unitarias superadas.
+**MIRATEA by Solutech** es una plataforma digital de autorregulación emocional y autonomía para menores en el Espectro Autista (TEA), TDAH y sus familias. Construida con **Next.js 16**, **TypeScript** y **Supabase PostgreSQL**, ofrece rutinas visuales amables, un Rincón de Calma con respiración guiada sonora (432Hz), descomposición de metas mediante IA con protección PII, suscripciones y pasarela Stripe con plazas Early Access reales y exportación de informes clínicos en PDF. El proyecto cuenta con un estado de madurez de **Production Release v1.5.0**, verificado con 0 errores de tipado, 0 advertencias de linter y 171/171 pruebas unitarias superadas.

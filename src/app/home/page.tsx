@@ -76,6 +76,11 @@ import type { Reward } from '@/types';
 import { WORLD_THEMES } from '@/components/worlds/worldThemes';
 import { WorldAmbientVisuals } from '@/components/worlds/WorldAmbientVisuals';
 import { WorldAtmosphere } from '@/components/worlds/WorldAtmosphere';
+import { SeasonalAtmosphere } from '@/components/seasonal/SeasonalAtmosphere';
+import { SeasonalGiftOverlay } from '@/components/seasonal/SeasonalGiftOverlay';
+import { useSeasonalGift } from '@/hooks/useSeasonalGift';
+import { useCompanion } from '@/lib/companion/CompanionProvider';
+import { isChristmasSeason, getOwnedSeasonalAchievements } from '@/lib/seasonal/seasonalEvents';
 
 
 const ENERGY_OPTIONS = [
@@ -181,6 +186,8 @@ export default function HomePage() {
     setShowCalmModal,
     silentMode,
     toggleSilentMode,
+    seasonalDecor,
+    toggleSeasonalDecor,
     allRoutinesDone,
     checkRoutinesStatus,
     activeGoals,
@@ -249,6 +256,13 @@ export default function HomePage() {
   } = useHomeState();
 
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+
+  // Temporada navideña: decoración opcional + regalo de agradecimiento (una sola vez)
+  const { updateCompanionCustomization } = useCompanion();
+  const { deliveredGift, dismissGift } = useSeasonalGift();
+  const inChristmasSeason = isChristmasSeason();
+  const showSeasonalDecor = inChristmasSeason && seasonalDecor;
+  const seasonalAchievements = getOwnedSeasonalAchievements(profile?.unlocked_accessories);
   const [showStoryModal, setShowStoryModal] = useState(false);
   const [activeStory, setActiveStory] = useState<MicroStory | null>(null);
 
@@ -294,6 +308,7 @@ export default function HomePage() {
     <div className="min-h-dvh bg-stone-50 text-stone-850 transition-colors duration-700 flex flex-col relative overflow-x-hidden pb-20">
       {/* World Ambient Atmosphere & Floating Accents */}
       <WorldAtmosphere worldId={selectedWorld.id} silentMode={silentMode} />
+      {showSeasonalDecor && <SeasonalAtmosphere silentMode={silentMode} />}
 
       {/* Header */}
       <header className="px-5 pt-8 pb-4 flex items-center justify-between z-10">
@@ -310,6 +325,7 @@ export default function HomePage() {
               <p className="text-xs text-stone-500 font-semibold uppercase tracking-widest font-body leading-none">
                 {greeting}
               </p>
+
               <button
                 onClick={async () => {
                   if (confirm('¿Quieres cerrar sesión?')) {
@@ -325,6 +341,11 @@ export default function HomePage() {
             <h1 className="font-display text-2xl text-stone-900 font-bold mt-1 flex items-center gap-1.5 leading-none">
               {profile?.display_name}
             </h1>
+            {showSeasonalDecor && (
+              <p className="text-[11px] text-sky-700 font-semibold mt-1 leading-none whitespace-nowrap">
+                ❄ Felices fiestas
+              </p>
+            )}
           </div>
         </div>
         <div className="flex items-center gap-2 justify-end">
@@ -1090,6 +1111,47 @@ export default function HomePage() {
                   </button>
                 </div>
 
+                {/* Seasonal decoration toggle (solo en temporada) */}
+                {inChristmasSeason && (
+                  <div className="p-4 bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200/80 flex items-center justify-between shadow-soft text-left">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-2xl bg-sky-100/80 text-sky-700 border border-sky-200/60 text-lg leading-none w-9 h-9 flex items-center justify-center">
+                        ❄
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-stone-700">Decoración de Navidad</p>
+                        <p className="text-xs text-stone-500">Nieve suave y luz de invierno</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={toggleSeasonalDecor}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer hover:scale-105 active:scale-95 ${
+                        seasonalDecor ? 'bg-amber-500 text-slate-950 shadow-soft' : 'bg-stone-100 text-stone-600'
+                      }`}
+                    >
+                      {seasonalDecor ? 'Activada ✓' : 'Desactivada'}
+                    </button>
+                  </div>
+                )}
+
+                {/* Special achievements (recuerdos de temporada) */}
+                {seasonalAchievements.length > 0 && (
+                  <div className="p-4 bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200/80 shadow-soft text-left">
+                    <p className="text-xs font-bold text-stone-700 mb-2">Logros especiales</p>
+                    <ul className="space-y-2">
+                      {seasonalAchievements.map((a) => (
+                        <li key={a.id} className="flex items-center gap-3">
+                          <span className="text-2xl" aria-hidden="true">{a.emoji}</span>
+                          <div>
+                            <p className="text-xs font-bold text-stone-800">{a.title}</p>
+                            <p className="text-xs text-stone-500">{a.description}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 {/* Guide / How MIRATEA Works (A to Z) */}
                 <Link
                   href="/ayuda"
@@ -1717,6 +1779,17 @@ export default function HomePage() {
         }}
         companionName={display?.name}
       />
+
+      {deliveredGift && (
+        <SeasonalGiftOverlay
+          gift={deliveredGift}
+          companionName={display?.name}
+          companionStage={display?.stage}
+          silentMode={silentMode}
+          onEquipSkin={(themeValue) => updateCompanionCustomization({ equipped_color_theme: themeValue })}
+          onClose={dismissGift}
+        />
+      )}
 
       <CustomizationModal
         isOpen={showCustomization}

@@ -7,7 +7,7 @@ import { useCompanion } from '@/lib/companion/CompanionProvider';
 import { supabase } from '@/lib/supabase';
 import { ChildAvatar } from '../ui/ChildAvatar';
 import { CompanionBlob } from './CompanionBlob';
-import { CUSTOMIZATION_ITEMS, type CustomizationItem } from '@/lib/customization/CustomizationItems';
+import { getVisibleItems, type CustomizationItem } from '@/lib/customization/CustomizationItems';
 import { Palette, Sparkles, Smile } from 'lucide-react';
 import { getSparkAdapter, isUseSupabase } from '@/lib/adapters';
 
@@ -66,6 +66,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
 
   async function handleBuyItem(item: CustomizationItem) {
     if (!profile) return;
+    if (item.exclusive) return; // Los objetos exclusivos solo se reciben como regalo
     if (sparkBalance < item.cost) {
       alert('¡No tienes suficientes estrellas! Completa más rutinas para ganar Sparks ✦');
       return;
@@ -302,7 +303,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                       Accesorios de cabeza y cara
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {CUSTOMIZATION_ITEMS.filter(i => i.type === 'accessory').map(item => {
+                      {getVisibleItems('accessory', unlocked).map(item => {
                         const isUnlocked = unlocked.includes(item.id);
                         const isEquipped = currentAvatarAcc === item.value;
                         const isBuying = buyingId === item.id;
@@ -330,6 +331,11 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                                 <span className="text-[10px] text-stone-400 leading-tight pr-1">
                                   {item.description}
                                 </span>
+                                {item.exclusive && item.exclusiveLabel && (
+                                  <span className="mt-1 w-fit text-[9px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 rounded-full px-2 py-0.5">
+                                    ❄ {item.exclusiveLabel}
+                                  </span>
+                                )}
                               </div>
                             </div>
 
@@ -414,7 +420,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                       Accesorios para equipar
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {CUSTOMIZATION_ITEMS.filter(i => i.type === 'accessory').map(item => {
+                      {getVisibleItems('accessory', unlocked).map(item => {
                         const isUnlocked = unlocked.includes(item.id);
                         const isEquipped = companionAcc === item.value;
                         const isBuying = buyingId === item.id;
@@ -442,6 +448,11 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                                 <span className="text-[10px] text-stone-400 leading-tight pr-1">
                                   {item.description}
                                 </span>
+                                {item.exclusive && item.exclusiveLabel && (
+                                  <span className="mt-1 w-fit text-[9px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 rounded-full px-2 py-0.5">
+                                    ❄ {item.exclusiveLabel}
+                                  </span>
+                                )}
                               </div>
                             </div>
 
@@ -483,7 +494,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                       Pieles y colores de energía
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {CUSTOMIZATION_ITEMS.filter(i => i.type === 'theme').map(item => {
+                      {getVisibleItems('theme', unlocked).map(item => {
                         const isUnlocked = unlocked.includes(item.id);
                         const isEquipped = companionTheme === item.value;
                         const isBuying = buyingId === item.id;
@@ -511,6 +522,11 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                                 <span className="text-[10px] text-stone-400 leading-tight pr-1">
                                   {item.description}
                                 </span>
+                                {item.exclusive && item.exclusiveLabel && (
+                                  <span className="mt-1 w-fit text-[9px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 rounded-full px-2 py-0.5">
+                                    ❄ {item.exclusiveLabel}
+                                  </span>
+                                )}
                               </div>
                             </div>
 

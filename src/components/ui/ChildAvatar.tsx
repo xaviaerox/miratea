@@ -47,6 +47,7 @@ const VECTOR_ACCESSORY_OFFSETS: Record<string, string> = {
   '🎓': 'top-[-24%] left-[50%] -translate-x-[50%] -rotate-6 text-[0.65em]',
   '🎀': 'top-[4%] right-[8%] rotate-12 text-[0.52em]',
   '🎧': 'top-[-4%] left-[50%] -translate-x-[50%] text-[0.78em]',
+  '🧣': 'top-[62%] left-[50%] -translate-x-[50%] -rotate-6 text-[0.5em]',
 };
 
 export function ChildAvatar({
