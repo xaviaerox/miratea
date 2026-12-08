@@ -232,14 +232,14 @@ export default function ChildDetailClient() {
         p_note: awardNote.trim() || 'Premio de papá/mamá'
       });
       if (error) {
-        alert('Error al otorgar estrellas: ' + error.message);
+        alert('No se han podido dar las Sparks ✦: ' + error.message);
       } else {
         setAwardNote('');
         setShowAwardForm(false);
         fetchBalanceAndLedger();
       }
     } else {
-      alert(`¡Éxito! Has otorgado ${awardAmount} estrellas a ${child?.display_name}`);
+      alert(`Has dado ${awardAmount} Sparks ✦ a ${child?.display_name}.`);
       setShowAwardForm(false);
     }
     setSubmittingAction(false);
@@ -248,7 +248,7 @@ export default function ChildDetailClient() {
   async function handleRedeemReward(rewardId: string, rewardTitle: string, cost: number) {
     if (!childId) return;
     if (sparkBalance < cost) {
-      alert('El niño no tiene suficientes estrellas');
+      alert('Todavía no tiene suficientes Sparks ✦ para este premio.');
       return;
     }
     
@@ -279,7 +279,7 @@ export default function ChildDetailClient() {
     if (status === 'approved') {
       // Deduct sparks for approved requests
       if (sparkBalance < cost) {
-        alert('El niño no tiene suficientes Sparks para este premio. Puedes otorgarle estrellas primero.');
+        alert('El niño no tiene suficientes Sparks para este premio. Puedes darle Sparks ✦ primero.');
         setSubmittingAction(false);
         return;
       }
@@ -670,7 +670,7 @@ export default function ChildDetailClient() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <span>🎁</span> Otorgar Estrellas Adicionales
+                <span>🎁</span> Dar Sparks ✦ adicionales
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
@@ -681,7 +681,7 @@ export default function ChildDetailClient() {
                   className="flex-1 text-xs"
                   onClick={() => { setShowAwardForm(!showAwardForm); setShowRedeemForm(false); }}
                 >
-                  ➕ Otorgar Estrellas
+                  ➕ Dar Sparks ✦
                 </Button>
                 <Button
                   variant={showRedeemForm ? 'primary' : 'secondary'}
@@ -695,7 +695,7 @@ export default function ChildDetailClient() {
 
               {showAwardForm && (
                 <div className="flex flex-col gap-3 p-4 bg-stone-50 rounded-2xl border border-stone-200 animate-slide-up">
-                  <h4 className="text-xs font-bold text-stone-700">Otorgar estrellas adicionales</h4>
+                  <h4 className="text-xs font-bold text-stone-700">Dar Sparks ✦ adicionales</h4>
                   
                   <div className="flex flex-col gap-1">
                     <label className="text-[10px] text-stone-400 uppercase tracking-wider">Cantidad</label>
@@ -795,7 +795,7 @@ export default function ChildDetailClient() {
           {/* SPARKS HISTORY */}
           <Card>
             <CardHeader>
-              <CardTitle>Historial de Estrellas</CardTitle>
+              <CardTitle>Historial de Sparks ✦</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex flex-col gap-2.5 max-h-[300px] overflow-y-auto pr-1">
@@ -811,7 +811,7 @@ export default function ChildDetailClient() {
                     <div key={act.id} className="flex items-center justify-between py-2 border-b border-stone-100 last:border-0 text-xs">
                       <div className="flex flex-col gap-0.5">
                         <span className="font-medium text-stone-700">
-                          {act.note || (act.source_type === 'routine_complete' ? 'Rutina completada' : 'Ajuste de estrellas')}
+                          {act.note || (act.source_type === 'routine_complete' ? 'Rutina completada' : 'Ajuste de Sparks ✦')}
                         </span>
                         <span className="text-[10px] text-stone-400">{dateLabel}</span>
                       </div>
@@ -825,7 +825,7 @@ export default function ChildDetailClient() {
                   );
                 })}
                 {activities.length === 0 && (
-                  <p className="text-xs text-stone-400 text-center py-4">Aún no hay transacciones de estrellas registradas.</p>
+                  <p className="text-xs text-stone-400 text-center py-4">Aún no hay movimientos de Sparks ✦.</p>
                 )}
               </div>
             </CardContent>

@@ -74,8 +74,8 @@ export function generateEmotionalReportPrintout(data: EmotionalReportData): void
           <div class="card-value">${completedRoutinesCount} rutinas</div>
         </div>
         <div class="card">
-          <div class="card-title">Balance de Estrellas (Sparks)</div>
-          <div class="card-value">⭐ ${totalSparks} estrellas</div>
+          <div class="card-title">Balance de Sparks ✦</div>
+          <div class="card-value">✦ ${totalSparks} Sparks</div>
         </div>
         <div class="card">
           <div class="card-title">Promedio de Valencia Emocional</div>

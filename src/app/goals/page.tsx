@@ -163,7 +163,7 @@ export default function GoalsPage() {
 
             {hasCompletedToday && (
               <div className="bg-amber-50 border border-amber-200 rounded-3xl p-4 text-center text-sm text-amber-800 font-medium">
-                🌟 ¡Gran trabajo hoy! Ya completaste tu hito de hoy para este objetivo. ¡Sigue mañana!
+                🌟 ¡Gran trabajo hoy! Ya completaste el paso de hoy para este objetivo. Mañana podrás dar el siguiente.
               </div>
             )}
 

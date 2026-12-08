@@ -68,7 +68,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
     if (!profile) return;
     if (item.exclusive) return; // Los objetos exclusivos solo se reciben como regalo
     if (sparkBalance < item.cost) {
-      alert('¡No tienes suficientes estrellas! Completa más rutinas para ganar Sparks ✦');
+      alert('Todavía te faltan algunas Sparks ✦ para este objeto. Cada rutina te acerca un poquito.');
       return;
     }
 
@@ -208,7 +208,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                 </div>
                 <div>
                   <h2 id="customization-modal-title" className="font-display text-xl font-bold text-stone-850 dark:text-stone-100">
-                    Armario de Estrellas
+                    Armario de Sparks ✦
                   </h2>
                   <p className="text-xs text-stone-400 mt-0.5 font-body">
                     Personaliza tu personaje y el aspecto de tu compañero

@@ -657,7 +657,7 @@ export default function HomePage() {
                 <div className="p-4 bg-amber-50 border border-amber-100 rounded-3xl flex items-start gap-2.5 text-xs text-amber-800 font-medium leading-relaxed animate-fade-in shadow-soft">
                   <span className="text-sm">✨</span>
                   <p>
-                    Puedes registrar cómo te sientes en cualquier momento, pero solo ganarás estrellas y afecto con tu compañero una vez cada 8 horas.
+                    Puedes registrar cómo te sientes en cualquier momento, pero solo ganarás Sparks ✦ y afecto con tu compañero una vez cada 8 horas.
                   </p>
                 </div>
               )}
@@ -1324,7 +1324,7 @@ export default function HomePage() {
 
                       {badges.length === 0 && (
                         <p className="text-stone-400 text-center py-4 text-xs italic">
-                          Aún no tienes insignias. ¡Esfuérzate para que tus padres te otorguen una!
+                          Aún no tienes insignias. Tu familia puede regalarte una cuando quiera reconocer algo bonito que has hecho.
                         </p>
                       )}
                     </div>

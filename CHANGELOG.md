@@ -3,6 +3,43 @@
 All notable changes to the **MIRATEA** project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.7.0] - 2026-12-08 (Security Hardening & Parent PIN Release)
+
+### Security
+- **PIN parental real en producción**: en GitHub Pages no existen las rutas `/api/*`, y `ConfirmParentPinModal` daba por bueno cualquier PIN cuando la verificación fallaba. Ahora se verifica en la base de datos (`verify_parent_pin`, hash bcrypt, pausa de 15 minutos tras 5 intentos) y nunca se acepta un PIN que no se ha podido comprobar (salvo en el Modo Demo estático).
+- **Perfiles protegidos**: un perfil ya no puede cambiar su propio rol, su familia ni su PIN desde el cliente (trigger `guard_profile_sensitive_columns`). Se elimina la política que permitía insertar perfiles directamente.
+- **Funciones SECURITY DEFINER endurecidas** (`20261208001306_security_hardening_parent_pin.sql`):
+  - `award_sparks`: solo padres de la misma familia; un niño solo puede gastar sus propias Sparks ✦.
+  - `get_family_snapshot`: solo el propio usuario.
+  - `create_family_with_parent` y `join_family_with_invite`: solo cuentas recién creadas, sin perfil y nunca en nombre de otra cuenta.
+  - `process_offline_entry`: solo entradas propias.
+  - `search_path` fijo en todas las funciones y EXECUTE retirado a `anon` salvo las necesarias antes de iniciar sesión.
+- **Vistas**: `spark_balances` y `emotional_weekly_summary` respetan el RLS (`security_invoker`). La vista materializada de resúmenes emocionales era legible por cualquiera con la clave pública.
+
+### Added
+- **IA en producción sin servidor**: Edge Functions de Supabase `decompose` y `companion-chat` (`supabase/functions/`), desplegadas. Exigen sesión (`verify_jwt`), limitan el uso por usuario (tabla `public.ai_usage`, `20261208001735_ai_usage_rate_limit.sql`), anonimizan los datos del menor antes de llamar a Groq o Gemini y solo aceptan peticiones desde `miratea.es`. Las versiones anteriores de esas funciones no tenían autenticación ni anonimización y nunca se habían desplegado.
+- **`callAi()`** (`src/lib/ai/aiGateway.ts`): punto único de llamada a la IA. Usa las Edge Functions en modo Supabase y las rutas `/api/*` en desarrollo local. Lo usan la creación y edición de metas, `decomposeAI`, el saludo de Lumi en `/home` y el chat con Lumi. Tests en `src/lib/ai/__tests__/aiGateway.test.ts`.
+- **Medición de tráfico sin secretos**: `webTraffic.ts` incluye el token público de PostHog y solo lo usa en `miratea.es` (si el build trae `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, tiene prioridad). Test en `webTraffic.test.ts`.
+- **Reglas para agentes**: `CLAUDE.md` y `AGENTS.md` documentan el despliegue estático, la seguridad en Supabase y las migraciones sincronizadas. Nuevas instrucciones del Project en `docs/PROJECT_INSTRUCTIONS.md`.
+
+### Fixed
+- **Proyecto antiguo `family_hub`** (en desuso) sin acceso desde la API (`20261208001453_disable_family_hub_api_access.sql`); los datos se conservan.
+- **Tablas de validación comercial** (`20261207234758_restore_commercial_validation_tables.sql`): `analytics_events`, `early_family_leads` y `feedback_responses` no existían en producción porque `20260821` referenciaba la tabla `children`, que no existe. El formulario de la landing y el widget de opiniones fallaban sin avisar.
+- **Consentimiento legal**: las columnas `consent_given` y `consent_timestamp` no existían; ahora se crean y `create_family_with_parent` registra el consentimiento en la misma transacción.
+- **Regalo de Navidad 2026**: las 25 Sparks ✦ las entrega el servidor (`claim_seasonal_gift`, `source_type: seasonal_gift`) con importe, fechas y entrega única validados; nuevo método `ISparkAdapter.claimSeasonalGift`.
+- **Cambio de PIN en Familia**: confirma la contraseña de la cuenta con Supabase Auth y guarda el PIN con `set_parent_pin`; muestra el error en lugar de simular éxito.
+
+### Changed
+- **Moneda unificada**: "Sparks ✦" en la celebración, el armario, el historial y los botones del panel parental, el check-in y el informe PDF (antes "Estrellas"). La etiqueta "Chispas de esfuerzo" pasa a "Destellos de esfuerzo".
+- **Tono sin urgencia**: la landing deja de usar "🔥 ¡Solo quedan…!" y "% ocupado"; se suavizan los mensajes de insignias, Sparks insuficientes y metas diarias.
+- `CACHE_NAME` actualizado a `miratea-v1.7.0` en `public/sw.js`.
+
+### Notes
+- Las migraciones `20261207234758` y `20261208001306` ya están aplicadas en producción (2026-12-08) y probadas con peticiones simuladas de padre, niño y visitante anónimo: 20 de 20 comprobaciones correctas, incluidas las Sparks ✦ por rutina mediante trigger.
+- La web v1.6.0 publicada sigue funcionando con la base de datos nueva, salvo las Sparks del regalo de Navidad (que ahora entrega el servidor). Publicar la v1.7.0 activa el PIN real.
+
+---
+
 ## [1.6.0] - 2026-12-07 (Beta Families & Web Traffic Analytics Release)
 
 ### Changed

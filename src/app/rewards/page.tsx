@@ -40,7 +40,7 @@ export default function ChildRewardsPage() {
 
   const handleRequest = async (reward: Reward) => {
     if (balance < reward.cost) {
-      setFeedback(`¡Necesitas ${reward.cost - balance} Sparks ✦ más para esta recompensa! Sigue completando aventuras.`);
+      setFeedback(`Te faltan ${reward.cost - balance} Sparks ✦ para esta recompensa. Cada aventura te acerca un poquito.`);
       setTimeout(() => setFeedback(null), 4000);
       return;
     }

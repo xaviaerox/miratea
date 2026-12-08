@@ -79,7 +79,7 @@ export const WORLD_THEMES: WorldTheme[] = [
     description: 'Supera tus miedos y sube las cumbres del esfuerzo.',
     ambientCues: {
       icon: '✦',
-      label: 'Chispas de esfuerzo',
+      label: 'Destellos de esfuerzo',
     },
   },
   {

@@ -287,6 +287,7 @@ class DelegatingSparkAdapter implements ISparkAdapter {
   getBalance(childId: string): Promise<Result<number>> { return this.active.getBalance(childId); }
   getHistory(childId: string, limit?: number): Promise<Result<SparkLedgerEntry[]>> { return this.active.getHistory(childId, limit); }
   awardBonus(childId: string, familyId: string, delta: number, note: string, parentId: string): Promise<Result<SparkLedgerEntry>> { return this.active.awardBonus(childId, familyId, delta, note, parentId); }
+  claimSeasonalGift(childId: string, familyId: string, giftId: string, sparks: number, note: string): Promise<Result<{ sparks: number; alreadyClaimed: boolean }>> { return this.active.claimSeasonalGift(childId, familyId, giftId, sparks, note); }
 }
 
 const authAdapterInstance        = new DelegatingAuthAdapter();

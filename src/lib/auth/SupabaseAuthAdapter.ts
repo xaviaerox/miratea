@@ -74,17 +74,14 @@ export class SupabaseAuthAdapter implements IAuthAdapter {
       p_family_name: params.family_name,
       p_display_name: params.display_name,
       p_avatar_seed: params.avatar_seed,
+      // El consentimiento legal se registra en la misma transacción que crea la familia.
+      p_consent_given: true,
+      p_consent_timestamp: timestamp,
     });
 
     if (fnError) {
       return { ok: false, error: { code: 'family_creation_failed', message: fnError.message } };
     }
-
-    // Persist consent tracking on parent profile
-    await this.client
-      .from('profiles')
-      .update({ consent_given: true, consent_timestamp: timestamp })
-      .eq('id', data.user.id);
 
     const session = await this._buildSession(data.user.id, data.user.email ?? '');
     if (!session) {

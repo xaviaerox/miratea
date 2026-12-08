@@ -56,4 +56,20 @@ export class SupabaseSparkAdapter implements ISparkAdapter {
 
     return { ok: true, data: data as SparkLedgerEntry };
   }
+
+  async claimSeasonalGift(
+    _childId: string,
+    _familyId: string,
+    giftId: string
+  ): Promise<Result<{ sparks: number; alreadyClaimed: boolean }>> {
+    const { data, error } = await this.client.rpc('claim_seasonal_gift', { p_gift_id: giftId });
+    if (error) {
+      return { ok: false, error: { code: 'rpc_failed', message: error.message } };
+    }
+    const result = (data ?? {}) as { ok?: boolean; code?: string; sparks?: number; already_claimed?: boolean };
+    if (!result.ok) {
+      return { ok: false, error: { code: result.code ?? 'gift_not_available', message: 'Regalo no disponible' } };
+    }
+    return { ok: true, data: { sparks: result.sparks ?? 0, alreadyClaimed: !!result.already_claimed } };
+  }
 }

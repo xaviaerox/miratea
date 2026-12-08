@@ -13,12 +13,12 @@
   2. **Niños y Menores**: Entorno lúdico y tranquilo con apoyo de la mascota inmutable *Lumi*.
   3. **Profesionales y Terapeutas**: Seguimiento clínico, análisis de evolución y exportación de informes.
   4. **Administración de Centros (Roadmap v2.0)**: Gobernanza, gestión de permisos y roles sociosanitarios en red.
-* **Estado del proyecto**: Producción / Beta Families & Web Traffic Analytics Release v1.6.0.
-* **Nivel de madurez**: Alto (10/10) — 100% verificado sin errores TypeScript, 0 warnings ESLint, 175/175 tests pasando (35 test files), Dominio canónico oficial `miratea.es` integrado con GitHub Pages, CNAME permanente y rutas raíz (`/`).
+* **Estado del proyecto**: Producción / Security Hardening & Parent PIN Release v1.7.0.
+* **Nivel de madurez**: Alto (10/10) — 100% verificado sin errores TypeScript, 0 warnings ESLint, 180/180 tests pasando (36 test files), auditoría de seguridad de Supabase del 2026-12-08, Dominio canónico oficial `miratea.es` integrado con GitHub Pages, CNAME permanente y rutas raíz (`/`).
 * **Dominio de Producción**: `https://miratea.es` (Apex y `www.miratea.es` sincronizados con DNS de IONOS).
 * **Repositorio**: `xaviaerox/miratea-app` (Ruta local: `c:\Users\Xaviaerox\Documents\GitHub\mira-app`).
-* **Versión actual**: `1.6.0` (Beta Families & Web Traffic Analytics Release v1.6.0).
-* **Última actualización**: 2026-12-07.
+* **Versión actual**: `1.7.0` (Security Hardening & Parent PIN Release v1.7.0).
+* **Última actualización**: 2026-12-08.
 
 ---
 
@@ -245,7 +245,7 @@ miratea-app/
 1. **Cero Rachas (No Streaks)**: Prohibido cualquier contador de días consecutivos o penalización por inactividad.
 2. **Inmutabilidad del Compañero**: La mascota *Lumi* jamás pierde experiencia o nivel.
 3. **Privacidad PII Defendible**: Sistema de anonimización de identificadores directos (nombres registrados, email, teléfono, DNI) mediante `PiiSanitizer` previo a llamadas a LLMs externos, con roadmap hacia NER para entidades contextuales.
-4. **Control Parental e Aislamiento por Roles**: Aislamiento por Autenticación de Rol (`parent` vs `child`). Las operaciones de gestión del hogar, aprobación de premios y exportación de informes clínicos quedan restringidas al perfil parental (`role: 'parent'`) con re-autenticación ligera opcional mediante PIN hashed server-side (`/api/auth/verify-pin`).
+4. **Control Parental e Aislamiento por Roles**: Aislamiento por Autenticación de Rol (`parent` vs `child`). Las operaciones de gestión del hogar, aprobación de premios y exportación de informes clínicos quedan restringidas al perfil parental (`role: 'parent'`) con re-autenticación mediante PIN parental verificado en la base de datos (`verify_parent_pin`, hash bcrypt, pausa de 15 minutos tras 5 intentos). Si no hay PIN, el modal permite crearlo; cambiarlo exige la contraseña de la cuenta (`set_parent_pin`). Nunca se da un PIN por bueno si no se ha podido comprobar (salvo en Modo Demo estático). El rol, la familia y el PIN de un perfil no pueden modificarse desde el cliente (trigger `guard_profile_sensitive_columns`).
 5. **Denominación Oficial de Moneda**: La moneda principal se denomina exclusivamente **Sparks** (o **Sparks ✦**). NUNCA usar la palabra "chispas".
 6. **Propuestas de Premios y Aprobación Parental**: Los niños proponen con o sin estimación opcional de Sparks. Los padres aprueban y asignan/editan la cantidad exacta de Sparks directamente en un modal interactivo en 1-clic sin borrar ni recrear la recompensa.
 7. **Modales de Aventuras y Metas**: Los modales de propuesta de aventuras (`GoalProposalModal`) utilizan obligatoriamente el diseño cálido sensorial de MIRATEA (`#FAF9F7`, bordes suaves, sombras `shadow-2xl`, botones Warm Bloom), permitiendo la selección de 2..6 pasos, botón `+ Añadir otro paso` dinámico y desintegrador de IA con Lumi.
@@ -258,7 +258,7 @@ miratea-app/
     - **Inicio de Sesión (`/login`)**: Autentica credenciales existentes con enrutamiento inteligente por rol, proporciona acceso instantáneo sin registro vía "Modo Demo 1-Clic" y enlace de bienvenida para códigos de invitación (`/join`).
 12. **Gestión Centralizada de Credenciales (.env Maestro)**: Todas las claves de API, tokens de acceso y credenciales compartidas con el agente deben ser almacenadas y mantenidas de forma inmediata y obligatoria en el archivo de entorno centralizado ubicado en `C:\Users\xavia\Documents\GitHub\.env`, asegurando su preservación fuera del repositorio de Git y su disponibilidad transversal para todos los proyectos.
 
-13. **Temporadas y Regalos de Agradecimiento (Seasonal Events)**: La lógica vive en `src/lib/seasonal/seasonalEvents.ts`. La temporada navideña va del 1 de diciembre al 6 de enero. Los regalos se entregan solos al abrir `/home` con un perfil infantil durante la temporada, una única vez (`useSeasonalGift`), sin tareas, cuentas atrás ni mensajes de urgencia, y se conservan para siempre. Persistencia sin migraciones: los ids de objetos y del logro se añaden a `profile.unlocked_accessories` (Static y Supabase) y los Sparks ✦ de regalo usan `ISparkAdapter.awardBonus` (`source_type: parent_bonus`). Los objetos `exclusive: true` de `CUSTOMIZATION_ITEMS` no se venden y solo aparecen en el armario si ya se tienen (`getVisibleItems`). Cada año define sus propios objetos en `SEASONAL_GIFTS`; un año sin entrada solo muestra decoración. La decoración (`SeasonalAtmosphere`) se desactiva en Ajustes (`mira_seasonal_decor`) y la nieve queda quieta con "Menos Efectos y Animaciones" o `prefers-reduced-motion`.
+13. **Temporadas y Regalos de Agradecimiento (Seasonal Events)**: La lógica vive en `src/lib/seasonal/seasonalEvents.ts`. La temporada navideña va del 1 de diciembre al 6 de enero. Los regalos se entregan solos al abrir `/home` con un perfil infantil durante la temporada, una única vez (`useSeasonalGift`), sin tareas, cuentas atrás ni mensajes de urgencia, y se conservan para siempre. Persistencia sin migraciones: los ids de objetos y del logro se añaden a `profile.unlocked_accessories` (Static y Supabase) y los Sparks ✦ de regalo usan `ISparkAdapter.claimSeasonalGift`: en Supabase los entrega la función `claim_seasonal_gift` (`source_type: seasonal_gift`), que fija el importe, las fechas y la entrega única en servidor. Cada regalo nuevo debe añadirse también a esa función. Los objetos `exclusive: true` de `CUSTOMIZATION_ITEMS` no se venden y solo aparecen en el armario si ya se tienen (`getVisibleItems`). Cada año define sus propios objetos en `SEASONAL_GIFTS`; un año sin entrada solo muestra decoración. La decoración (`SeasonalAtmosphere`) se desactiva en Ajustes (`mira_seasonal_decor`) y la nieve queda quieta con "Menos Efectos y Animaciones" o `prefers-reduced-motion`.
 
 ---
 
@@ -297,6 +297,8 @@ IMAP_PASS=tu-password-seguro
 # Seguridad
 
 * **Row Level Security (RLS)**: En Supabase Postgres, todas las tablas imponen aislamiento estricto por `family_id`.
+* **Funciones SECURITY DEFINER (v1.7.0)**: todas las funciones de `public` tienen `search_path` fijo. `anon` solo puede ejecutar `get_family_count`, `create_family_with_parent`, `join_family_with_invite` (solo para cuentas recién creadas y sin perfil) y las funciones auxiliares de RLS. `award_sparks` solo lo usan padres de la misma familia (un niño solo puede gastar sus propias Sparks ✦), `get_family_snapshot` solo el propio usuario y `process_offline_entry` solo entradas propias. `spark_balances` y `emotional_weekly_summary` son vistas `security_invoker` que respetan el RLS.
+* **Regla para nuevas funciones**: Supabase concede EXECUTE a `anon` por defecto. Toda función nueva debe revocar `anon` explícitamente si no es necesaria antes de iniciar sesión.
 * **Sanitización Pre-LLM**: Ninguna API externa recibe datos identificativos personales.
 * **Protección CSRF y Rate Limiting**: Limitación de peticiones por ventana deslizante en endpoints clave.
 * **Gobernanza de Confidencialidad y Límite de Privacidad (Zero Leak Boundary)**:
@@ -389,15 +391,17 @@ NEXT_PUBLIC_POSTHOG_PRODUCT_EVENTS=false
 # Estado Actual
 
 * **Funcionalidades Completadas**: 100% del core de la aplicación (Rutinas, Rincón de Calma, Diario Emocional, Informes PDF, Brandbook interactivo).
-* **Calidad de Código**: 0 errores de TypeScript, 0 advertencias de ESLint, 175/175 pruebas unitarias pasando (35 archivos).
+* **Calidad de Código**: 0 errores de TypeScript, 0 advertencias de ESLint, 180/180 pruebas unitarias pasando (36 archivos).
 * **Temporada activa**: Navidad 2026 (1 dic 2026 – 6 ene 2027) con decoración opcional y regalo de agradecimiento único.
 
 ---
 
 # Roadmap
 
-1. **Módulo de Análisis Avanzado de Tendencias**: Métricas gráficas agregadas para terapeutas.
-2. **Sincronización Multi-Dispositivo Real-time**: Actualizaciones en vivo de rutinas mediante Supabase Realtime Channels.
+1. **Stripe sin servidor**: portar checkout, portal y webhooks a Edge Functions cuando se llenen las 20 plazas beta.
+2. **Memoria semántica de Lumi**: crear de verdad `companion_embeddings` y `match_companion_memories` (migración 20260727 nunca ejecutada).
+3. **Módulo de Análisis Avanzado de Tendencias**: Métricas gráficas agregadas para terapeutas.
+4. **Sincronización Multi-Dispositivo Real-time**: Actualizaciones en vivo de rutinas mediante Supabase Realtime Channels.
 
 ---
 
@@ -504,6 +508,15 @@ NEXT_PUBLIC_POSTHOG_PRODUCT_EVENTS=false
 # Problemas Conocidos
 
 * **Aviso de Deprecación en Next.js 16**: El archivo `middleware.ts` muestra un aviso recomendando la convención `proxy` en futuras versiones de Next.js. El código actual funciona correctamente sin afectar el rendimiento.
+* **Exportación estática en GitHub Pages (sin servidor)**: con `output: 'export'` Next.js desactiva las rutas `/api/*` y el middleware.
+  - Resuelto para la IA (v1.7.0): `callAi()` (`src/lib/ai/aiGateway.ts`) usa las Edge Functions de Supabase `decompose` y `companion-chat`. Exigen sesión, limitan el uso (`public.ai_usage`: 10/min y 100/día para metas, 12/min y 300/día para Lumi) y anonimizan los datos del menor.
+  - Para que respondan con IA necesitan el secreto `GROQ_API_KEY` (y opcionalmente `GEMINI_API_KEY`) en Supabase → Edge Functions → Secrets. Sin él responden con la plantilla de respaldo y la app sigue funcionando.
+  - Stripe (checkout, portal y webhooks) sigue sin funcionar en producción. No afecta mientras haya plazas beta gratuitas; cuando haga falta, se portará a Edge Functions.
+  - La protección de rutas depende de las comprobaciones de sesión en el cliente y del RLS.
+* **Historial de migraciones desalineado (detectado 2026-12-08)**: 008, 009, 20260821, 20260823 y 20260727 constaban como aplicadas en Supabase sin que sus objetos existieran (probablemente por un `migration repair` al sincronizar el historial). 20260821 se restauró con `20261207234758_restore_commercial_validation_tables.sql`; 008, 009 y 20260823 quedan cubiertas por `20261208001306_security_hardening_parent_pin.sql`. La memoria vectorial de Lumi (20260727: `companion_embeddings`, `match_companion_memories`) sigue sin existir; el código la trata como opcional.
+* **Rutas `/api/auth/verify-pin` y `/api/auth/reset-pin`**: ya no se usan en modo Supabase (el PIN vive en la base de datos con bcrypt). Se conservan para el modo demo y un posible despliegue con servidor; su hash SHA-256 no es compatible con el nuevo PIN.
+* **Esquema `family_hub` en la misma base de datos**: proyecto antiguo en desuso (bebés, alimentación, alérgenos, vacunas). Desde el 2026-12-08 no tiene acceso desde la API (`20261208001453_disable_family_hub_api_access.sql`), pero sus datos se conservan. Si no se van a necesitar, se pueden exportar y borrar.
+* **Medición de tráfico**: el token público de PostHog (proyecto 266843 de la organización "Solutech - AeroGym") va en `src/infrastructure/analytics/webTraffic.ts` y solo se usa en `miratea.es`. Para que PostHog acepte los eventos sin cookies hay que activar "Cookieless server hash mode" en los ajustes de ese proyecto.
 
 ---
 
@@ -604,6 +617,19 @@ NEXT_PUBLIC_POSTHOG_PRODUCT_EVENTS=false
   - Medición de tráfico web solo en páginas públicas con PostHog EU sin cookies; conservación de UTM en la redirección raíz; secretos de PostHog y Sentry inyectados en el despliegue; política de privacidad y de cookies actualizadas.
   - Suite de tests: 175/175 en 35 archivos (nuevo `webTraffic.test.ts`). SW en `miratea-v1.6.0`.
 
+* **Fase 15 (Security Hardening & Parent PIN v1.7.0)** — 2026-12-08:
+  - Auditoría de la base de datos de producción: migraciones marcadas como aplicadas sin ejecutar, funciones SECURITY DEFINER ejecutables sin sesión y perfiles que podían cambiar su propio rol o familia.
+  - Tablas de validación comercial restauradas (`analytics_events`, `early_family_leads`, `feedback_responses`): el formulario de la landing y el widget de opiniones vuelven a guardar datos.
+  - PIN parental real en la base de datos (bcrypt, pausa tras 5 intentos, creación guiada si no existe, cambio con contraseña). El modal ya no acepta cualquier PIN en producción.
+  - Consentimiento legal registrado en la misma transacción que crea la familia.
+  - Sparks ✦: solo padres de la misma familia pueden darlas; regalo de temporada validado en servidor (`claim_seasonal_gift`).
+  - IA en producción: Edge Functions `decompose` y `companion-chat` (sesión obligatoria, límite de uso en `public.ai_usage`, anonimización), desplegadas en Supabase, y `callAi()` en el cliente.
+  - Esquema `family_hub` (proyecto antiguo en desuso) sin acceso desde la API.
+  - Token público de PostHog en `webTraffic.ts` (solo en `miratea.es`): la medición de tráfico funciona sin secretos en GitHub.
+  - Reglas nuevas para agentes en `CLAUDE.md` y `AGENTS.md` (despliegue estático, seguridad en Supabase, migraciones sincronizadas) e instrucciones del Project en `docs/PROJECT_INSTRUCTIONS.md`.
+  - Lenguaje: moneda unificada como Sparks ✦ (se eliminan "estrellas" y "Chispas de esfuerzo") y textos de la landing y de la app sin urgencia ni presión.
+  - Suite de tests: 180/180 en 36 archivos (nuevos tests de entrega única del regalo, de `callAi` y del token de tráfico). SW en `miratea-v1.7.0`.
+
 ---
 
 # Convenciones del Proyecto
@@ -624,4 +650,4 @@ NEXT_PUBLIC_POSTHOG_PRODUCT_EVENTS=false
 
 # Resumen Ejecutivo
 
-**MIRATEA by Solutech** es una plataforma digital de autorregulación emocional y autonomía para menores en el Espectro Autista (TEA), TDAH y sus familias. Construida con **Next.js 16**, **TypeScript** y **Supabase PostgreSQL**, ofrece rutinas visuales amables, un Rincón de Calma con respiración guiada sonora (432Hz), descomposición de metas mediante IA con protección PII, suscripciones y pasarela Stripe con plazas Early Access reales y exportación de informes clínicos en PDF. El proyecto cuenta con un estado de madurez de **Production Release v1.6.0**, verificado con 0 errores de tipado, 0 advertencias de linter y 175/175 pruebas unitarias superadas.
+**MIRATEA by Solutech** es una plataforma digital de autorregulación emocional y autonomía para menores en el Espectro Autista (TEA), TDAH y sus familias. Construida con **Next.js 16**, **TypeScript** y **Supabase PostgreSQL**, ofrece rutinas visuales amables, un Rincón de Calma con respiración guiada sonora (432Hz), descomposición de metas mediante IA con protección PII, suscripciones y pasarela Stripe con plazas Early Access reales y exportación de informes clínicos en PDF. El proyecto cuenta con un estado de madurez de **Production Release v1.7.0**, verificado con 0 errores de tipado, 0 advertencias de linter y 180/180 pruebas unitarias superadas.

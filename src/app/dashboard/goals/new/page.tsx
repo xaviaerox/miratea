@@ -6,10 +6,11 @@ import { useAuth } from '@/lib/auth/AuthProvider';
 import { useFamily } from '@/lib/family/FamilyProvider';
 import { getGoalsAdapter } from '@/lib/adapters';
 import { buildDecompositionPrompt, parseDecompositionResponse, fallbackDecomposition } from '@/lib/goals/MicrotaskEngine';
+import { callAi } from '@/lib/ai/aiGateway';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { cn, getApiUrl } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import type { ParsedMicrotask } from '@/types';
 
 const goalsAdapter = getGoalsAdapter();
@@ -57,21 +58,9 @@ export default function NewGoalPage() {
 
     try {
       const prompt = buildDecompositionPrompt({ goalTitle: title, goalWhy: why, childAge, numTasks, sparkValue });
-      let textResponse = '';
-      try {
-        const res = await fetch(getApiUrl('/api/decompose'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt }),
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          textResponse = data.text;
-        }
-      } catch (fetchErr) {
-        console.warn('[new/page] API route fetch failed:', fetchErr);
-      }
+      // Edge Function `decompose` en producción; /api/decompose en desarrollo local.
+      const aiResponse = await callAi('decompose', { prompt });
+      const textResponse = aiResponse?.text ?? '';
 
       if (textResponse) {
         const result = parseDecompositionResponse(textResponse, 'claude-sonnet-4-20250514');

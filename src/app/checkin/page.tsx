@@ -102,7 +102,7 @@ export default function CheckinPage() {
         <div className="mx-5 mb-4 p-4 bg-amber-50 border border-amber-100 rounded-3xl flex items-start gap-2.5 text-xs text-amber-800 font-medium leading-relaxed animate-fade-in shadow-soft">
           <span className="text-sm">✨</span>
           <p>
-            Puedes registrar cómo te sientes en cualquier momento, pero solo ganarás estrellas y afecto con tu compañero una vez cada 8 horas.
+            Puedes registrar cómo te sientes en cualquier momento, pero solo ganarás Sparks ✦ y afecto con tu compañero una vez cada 8 horas.
           </p>
         </div>
       )}

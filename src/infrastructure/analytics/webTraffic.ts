@@ -12,7 +12,9 @@
  * - Sin autocaptura de clics, sin grabación de sesión, sin encuestas ni flags.
  *
  * Requisitos para que funcione en producción:
- * - `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` (y opcionalmente `NEXT_PUBLIC_POSTHOG_HOST`) en el build.
+ * - Token de proyecto: `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` en el build o, si no está, el token público
+ *   `DEFAULT_PUBLIC_PROJECT_TOKEN`, que solo se usa en el dominio de producción (miratea.es).
+ *   Es un token de envío público (va en el navegador), no un secreto.
  * - Activar "Cookieless server hash mode" en los ajustes del proyecto PostHog.
  */
 
@@ -61,8 +63,20 @@ export function keepOnlyUtmParams(rawUrl: string): string {
   }
 }
 
+/** Token público del proyecto PostHog EU de MIRATEA (solo para miratea.es). */
+export const DEFAULT_PUBLIC_PROJECT_TOKEN = 'phc_oVj2VeTxrAssw4mX8EPwYTBzZ8QoKhNNJZLFgQRNFc3N';
+const PRODUCTION_HOSTS = ['miratea.es', 'www.miratea.es'];
+
+/** Token a usar: el del build si existe; si no, el público, pero solo en el dominio de producción. */
+export function resolveProjectToken(hostname?: string): string | null {
+  const fromBuild = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+  if (fromBuild) return fromBuild;
+  const host = hostname ?? (typeof window !== 'undefined' ? window.location.hostname : '');
+  return PRODUCTION_HOSTS.includes(host) ? DEFAULT_PUBLIC_PROJECT_TOKEN : null;
+}
+
 export function isWebTrafficConfigured(): boolean {
-  return !!process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+  return !!resolveProjectToken();
 }
 
 let client: PostHog | null = null;
@@ -71,8 +85,9 @@ let loading: Promise<PostHog | null> | null = null;
 async function getClient(): Promise<PostHog | null> {
   if (client) return client;
   if (loading) return loading;
-  const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
-  if (!token || typeof window === 'undefined') return null;
+  if (typeof window === 'undefined') return null;
+  const token = resolveProjectToken();
+  if (!token) return null;
 
   loading = import('posthog-js')
     .then(({ default: posthog }) => {

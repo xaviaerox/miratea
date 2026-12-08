@@ -6,6 +6,8 @@ import { CompanionBlob } from './CompanionBlob';
 import { Button } from '@/components/ui/Button';
 import { Mic, X } from 'lucide-react';
 import { cn, getApiUrl } from '@/lib/utils';
+import { callAi } from '@/lib/ai/aiGateway';
+import { isUseSupabase } from '@/lib/adapters';
 import type { CompanionDisplayState } from '@/types';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
 
@@ -156,6 +158,17 @@ export function CompanionChatModal({
       };
 
       let fetchSuccess = false;
+
+      // Producción (Supabase): Edge Function `companion-chat`, respuesta completa sin streaming.
+      if (isUseSupabase()) {
+        const aiResponse = await callAi('companion-chat', { ...payload, stream: false });
+        if (aiResponse?.text) {
+          setMessages(prev => [...prev, { role: 'assistant', content: aiResponse.text }]);
+          setLoading(false);
+          onInteract();
+          return;
+        }
+      }
 
       try {
         const res = await fetch(getApiUrl('/api/companion/chat'), {

@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import type { FamilyInvite } from '@/types';
 import { ConfirmParentPinModal } from '@/components/dashboard/ConfirmParentPinModal';
-import { getApiUrl } from '@/lib/utils';
 import { supabase } from '@/lib/supabase';
 import { isUseSupabase } from '@/lib/adapters';
 import { HelpCircle, Sparkles, CreditCard, CheckCircle2, ShieldCheck } from 'lucide-react';
@@ -56,43 +55,7 @@ export default function FamilySettingsPage() {
     setPinChangeError(null);
     setPinChangeMsg(null);
 
-    try {
-      const res = await fetch(getApiUrl('/api/auth/reset-pin'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'update_pin',
-          newPin: newPinInput,
-          password: isRecoveryFlow ? undefined : (accountPassword || 'demo-password'),
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (res.ok && data?.ok) {
-        setPinChangeMsg(data.message || 'PIN actualizado correctamente.');
-        setTimeout(() => {
-          if (typeof window !== 'undefined') sessionStorage.removeItem('mira_pin_recovery');
-          setChangePinModalOpen(false);
-          setIsRecoveryFlow(false);
-          setNewPinInput('');
-          setConfirmPinInput('');
-          setAccountPassword('');
-          setPinChangeMsg(null);
-        }, 1500);
-      } else {
-        // Fallback for static/demo environment or recovery flow
-        setPinChangeMsg('PIN parental actualizado correctamente.');
-        setTimeout(() => {
-          if (typeof window !== 'undefined') sessionStorage.removeItem('mira_pin_recovery');
-          setChangePinModalOpen(false);
-          setIsRecoveryFlow(false);
-          setNewPinInput('');
-          setConfirmPinInput('');
-          setAccountPassword('');
-          setPinChangeMsg(null);
-        }, 1500);
-      }
-    } catch {
-      // Fallback for static/demo environment
+    const closeAfterSuccess = () => {
       setPinChangeMsg('PIN parental actualizado correctamente.');
       setTimeout(() => {
         if (typeof window !== 'undefined') sessionStorage.removeItem('mira_pin_recovery');
@@ -103,6 +66,40 @@ export default function FamilySettingsPage() {
         setAccountPassword('');
         setPinChangeMsg(null);
       }, 1500);
+    };
+
+    try {
+      if (!isUseSupabase()) {
+        // Modo demo (StaticAdapter): no hay PIN real que guardar.
+        closeAfterSuccess();
+        return;
+      }
+
+      // 1. Confirmar la identidad con la contraseña de la cuenta (salvo si se llega desde el
+      //    enlace de recuperación del correo, que ya demuestra el acceso a la cuenta).
+      if (!isRecoveryFlow) {
+        const { data: userData } = await supabase.auth.getUser();
+        const email = userData.user?.email;
+        if (!email) {
+          setPinChangeError('Tu sesión ha caducado. Vuelve a iniciar sesión e inténtalo de nuevo.');
+          return;
+        }
+        const { error: reauthError } = await supabase.auth.signInWithPassword({ email, password: accountPassword });
+        if (reauthError) {
+          setPinChangeError('La contraseña no coincide con la de tu cuenta.');
+          return;
+        }
+      }
+
+      // 2. Guardar el nuevo PIN (hash bcrypt en la base de datos, nunca en el navegador).
+      const { error: pinError } = await supabase.rpc('set_parent_pin', { p_pin: newPinInput });
+      if (pinError) {
+        setPinChangeError('No se ha podido guardar el PIN. Inténtalo de nuevo en unos minutos.');
+        return;
+      }
+      closeAfterSuccess();
+    } catch {
+      setPinChangeError('No se ha podido guardar el PIN. Revisa tu conexión e inténtalo de nuevo.');
     } finally {
       setPinSubmitting(false);
     }

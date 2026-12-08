@@ -187,7 +187,7 @@ export function SparkCelebrationOverlay({ delta, note, onClose }: SparkCelebrati
             transition={{ delay: 0.35 }}
             className="text-4xl font-extrabold text-amber-500 tracking-tight"
           >
-            +{delta} {delta === 1 ? 'Estrella' : 'Estrellas'}
+            +{delta} {delta === 1 ? 'Spark ✦' : 'Sparks ✦'}
           </motion.h2>
 
           <motion.h3

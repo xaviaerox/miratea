@@ -666,8 +666,26 @@ export type Database = {
           p_family_name: string;
           p_display_name: string;
           p_avatar_seed?: string | null;
+          p_consent_given?: boolean;
+          p_consent_timestamp?: string | null;
         };
         Returns: unknown;
+      };
+      has_parent_pin: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      set_parent_pin: {
+        Args: { p_pin: string };
+        Returns: void;
+      };
+      verify_parent_pin: {
+        Args: { p_pin: string };
+        Returns: { ok: boolean; code?: 'not_parent' | 'no_pin' | 'locked' | 'wrong_pin'; error?: string };
+      };
+      claim_seasonal_gift: {
+        Args: { p_gift_id: string };
+        Returns: { ok: boolean; code?: string; sparks?: number; already_claimed?: boolean };
       };
       join_family_with_invite: {
         Args: {

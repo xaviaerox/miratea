@@ -1,61 +1,29 @@
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+// MIRATEA — Edge Function `decompose`
+// Divide una meta en micropasos con IA. Sustituye a /api/decompose en la web estática (GitHub Pages).
+// Sesión obligatoria, límite de uso por usuario y datos personales anonimizados antes de llamar al modelo.
+import { authorize, callGemini, callGroq, json, corsHeaders, restorePii, sanitizePii } from '../_shared/common.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const EMPTY = '{"microtasks":[]}';
 
-serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
+  if (req.method !== 'POST') return json(req, { error: 'Método no permitido' }, 405);
+
+  const auth = await authorize(req, 'decompose', { perMinute: 10, perDay: 100 });
+  if (auth instanceof Response) return auth;
+
+  const body = await req.json().catch(() => ({}));
+  const rawPrompt = typeof body?.prompt === 'string' ? body.prompt.trim() : '';
+  if (!rawPrompt || rawPrompt.length > 2000) {
+    return json(req, { error: 'Datos no válidos' }, 400);
   }
 
-  try {
-    const { prompt } = await req.json();
+  const { text: prompt, replacements } = sanitizePii(rawPrompt);
+  const opts = { maxTokens: 4000, temperature: 0.3, json: true };
 
-    if (!prompt || typeof prompt !== 'string') {
-      return new Response(
-        JSON.stringify({ error: 'Prompt invalido' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+  const raw =
+    (await callGroq([{ role: 'user', content: prompt }], opts)) ??
+    (await callGemini(prompt, opts));
 
-    const groqKey = Deno.env.get('GROQ_API_KEY');
-    if (groqKey) {
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${groqKey}`,
-        },
-        body: JSON.stringify({
-          model: Deno.env.get('GROQ_MODEL') || 'openai/gpt-oss-20b',
-          messages: [{ role: 'user', content: prompt }],
-          max_tokens: 1024,
-          temperature: 0.3,
-          response_format: { type: 'json_object' },
-        }),
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        const text = data.choices?.[0]?.message?.content || '';
-        return new Response(
-          JSON.stringify({ text }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-    }
-
-    // Fallback JSON
-    return new Response(
-      JSON.stringify({ text: '{"microtasks":[]}' }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-  } catch (err) {
-    return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : 'Error interno' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-  }
+  return json(req, { text: raw ? restorePii(raw, replacements) : EMPTY, source: raw ? 'ai' : 'fallback' });
 });

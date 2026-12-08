@@ -10,6 +10,7 @@ import { useEmotional } from '@/lib/emotional/EmotionalProvider';
 import { getGoalsAdapter, getRoutineAdapter } from '@/lib/adapters';
 import { getWorldPhase } from '@/components/worlds/worldThemes';
 import { getNextMicrotask } from '@/lib/goals/MicrotaskEngine';
+import { callAi } from '@/lib/ai/aiGateway';
 import type {
   DialogueLine,
   GoalWithMicrotasks,
@@ -17,7 +18,6 @@ import type {
 } from '@/types';
 import type { RealtimePostgresInsertPayload } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import { getApiUrl } from '@/lib/utils';
 
 import { useGoalProposals } from '@/hooks/useGoalProposals';
 import { useRewardRequests } from '@/hooks/useRewardRequests';
@@ -180,10 +180,8 @@ export function useHomeState() {
       const activeWorldScore = scores[navigation.selectedWorld.dimension] || 0;
       const activeWorldPhase = getWorldPhase(activeWorldScore);
 
-      const res = await fetch(getApiUrl('/api/companion/chat'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      // Edge Function `companion-chat` en producción; /api/companion/chat en desarrollo local.
+      const aiResponse = await callAi('companion-chat', {
           message: '[TAP]',
           history: [],
           companionName: display.name,
@@ -210,11 +208,10 @@ export function useHomeState() {
             occurred_at: c?.occurred_at
           })),
           stream: false
-        })
       });
 
-      if (res.ok) {
-        const data = await res.json() as { text: string };
+      if (aiResponse?.text) {
+        const data = aiResponse;
         setDialogue({
           text: data.text,
           durationMs: Math.min(8000, 3000 + data.text.length * 45),

@@ -62,3 +62,19 @@ describe('Seasonal Events — Navidad', () => {
     expect(text).not.toContain('chispa');
   });
 });
+
+describe('Seasonal Events — entrega única de Sparks ✦ (modo demo)', () => {
+  it('claimSeasonalGift entrega las Sparks una sola vez por niño y regalo', async () => {
+    const { StaticSparkAdapter } = await import('@/lib/sparks/adapters/StaticSparkAdapter');
+    const adapter = new StaticSparkAdapter();
+    const before = await adapter.getBalance('static-child-id');
+
+    const first = await adapter.claimSeasonalGift('static-child-id', 'static-family-id', 'ach_navidad_2026', 25, 'Regalo de MIRATEA: Estrella de Invierno 2026');
+    const second = await adapter.claimSeasonalGift('static-child-id', 'static-family-id', 'ach_navidad_2026', 25, 'Regalo de MIRATEA: Estrella de Invierno 2026');
+    const after = await adapter.getBalance('static-child-id');
+
+    expect(first.ok && first.data).toEqual({ sparks: 25, alreadyClaimed: false });
+    expect(second.ok && second.data).toEqual({ sparks: 0, alreadyClaimed: true });
+    expect(before.ok && after.ok && after.data - before.data).toBe(25);
+  });
+});

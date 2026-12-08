@@ -1,7 +1,5 @@
 import type { EffortLevel } from '@/types';
-import { supabase } from '@/lib/supabase';
-import { isUseSupabase } from '@/lib/adapters';
-import { getApiUrl } from '../utils';
+import { callAi } from '@/lib/ai/aiGateway';
 
 export interface AIMicrotaskSuggestion {
   title: string;
@@ -36,25 +34,9 @@ Responde ÚNICAMENTE con un JSON válido con este formato:
 }`;
 
   try {
-    let rawText = '';
-
-    const res = await fetch(getApiUrl('/api/decompose'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt }),
-    }).catch(() => null);
-
-    if (res && res.ok) {
-      const data = await res.json();
-      rawText = data.text || '';
-    } else if (isUseSupabase()) {
-      const { data: edgeData, error } = await supabase.functions.invoke('decompose', {
-        body: { prompt },
-      });
-      if (!error && edgeData?.text) {
-        rawText = edgeData.text;
-      }
-    }
+    // Edge Function `decompose` en producción; /api/decompose en desarrollo local.
+    const aiResponse = await callAi('decompose', { prompt });
+    const rawText = aiResponse?.text ?? '';
 
     if (rawText) {
       const parsed = JSON.parse(rawText);

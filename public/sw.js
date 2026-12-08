@@ -1,5 +1,5 @@
 // Service Worker for MIRATEA App (PWA Offline Capability & Static Cache)
-const CACHE_NAME = 'miratea-v1.6.0';
+const CACHE_NAME = 'miratea-v1.7.0';
 const STATIC_ASSETS = [
   '/',
   '/manifest.webmanifest',

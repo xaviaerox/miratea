@@ -26,8 +26,16 @@ export function ConfirmParentPinModal({
   const [error, setError] = useState<string | null>(null);
   const [resetMsg, setResetMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // verify: pedir el PIN · create/confirm: primera vez, todavía no hay PIN guardado
+  const [mode, setMode] = useState<'verify' | 'create' | 'confirm'>('verify');
+  const [firstPin, setFirstPin] = useState('');
 
   if (!isOpen) return null;
+
+  const clearPin = () => {
+    setPin(['', '', '', '']);
+    document.getElementById('confirm-pin-input-0')?.focus();
+  };
 
   const handleChange = (index: number, value: string) => {
     if (!/^\d*$/.test(value)) return;
@@ -64,26 +72,60 @@ export function ConfirmParentPinModal({
     setResetMsg(null);
 
     try {
-      const res = await fetch(getApiUrl('/api/auth/verify-pin'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: fullPin }),
-      });
-
-      const data = await res.json().catch(() => null);
-      if (res.ok && data?.ok) {
+      // Modo demo (StaticAdapter): no hay PIN real; se mantiene el flujo sin bloquear.
+      if (!isUseSupabase()) {
         onSuccess();
-      } else if (data?.error) {
-        setError(data.error);
-        setPin(['', '', '', '']);
-        document.getElementById('confirm-pin-input-0')?.focus();
-      } else {
-        // Static/demo mode fallback
-        onSuccess();
+        return;
       }
+
+      if (mode === 'create') {
+        setFirstPin(fullPin);
+        setMode('confirm');
+        clearPin();
+        return;
+      }
+
+      if (mode === 'confirm') {
+        if (fullPin !== firstPin) {
+          setError('Los dos PIN no coinciden. Vuelve a elegir uno con calma.');
+          setFirstPin('');
+          setMode('create');
+          clearPin();
+          return;
+        }
+        const { error: setErr } = await supabase.rpc('set_parent_pin', { p_pin: fullPin });
+        if (setErr) {
+          setError('No se ha podido guardar el PIN. Inténtalo de nuevo en unos minutos.');
+          clearPin();
+          return;
+        }
+        onSuccess();
+        return;
+      }
+
+      // Verificación en la base de datos (hash bcrypt y pausa tras 5 intentos).
+      const { data, error: rpcError } = await supabase.rpc('verify_parent_pin', { p_pin: fullPin });
+      if (rpcError || !data) {
+        setError('No se ha podido comprobar el PIN. Revisa tu conexión e inténtalo de nuevo.');
+        clearPin();
+        return;
+      }
+      if (data.ok) {
+        onSuccess();
+        return;
+      }
+      if (data.code === 'no_pin') {
+        setMode('create');
+        setResetMsg('Todavía no tienes PIN parental. Elige ahora 4 números que recuerdes.');
+        clearPin();
+        return;
+      }
+      setError(data.error ?? 'El PIN no coincide. Puedes intentarlo de nuevo con calma.');
+      clearPin();
     } catch {
-      // Static/demo mode fallback
-      onSuccess();
+      // Nunca se da el PIN por bueno si no se ha podido comprobar.
+      setError('No se ha podido comprobar el PIN. Revisa tu conexión e inténtalo de nuevo.');
+      clearPin();
     } finally {
       setLoading(false);
     }
@@ -131,10 +173,12 @@ export function ConfirmParentPinModal({
             <span className="text-2xl">🔒</span>
           </div>
           <CardTitle className="text-xl text-stone-800 font-serif">
-            {actionTitle}
+            {mode === 'verify' ? actionTitle : 'Crea tu PIN parental'}
           </CardTitle>
           <p className="text-xs text-stone-500 mt-1">
-            Re-introduce tu PIN parental de 4 dígitos para confirmar esta acción sensible.
+            {mode === 'verify' && 'Introduce tu PIN parental de 4 dígitos para confirmar esta acción.'}
+            {mode === 'create' && 'Elige 4 números. Te los pediremos antes de las acciones delicadas.'}
+            {mode === 'confirm' && 'Escribe de nuevo los mismos 4 números para confirmarlo.'}
           </p>
         </CardHeader>
 
@@ -157,6 +201,7 @@ export function ConfirmParentPinModal({
               ))}
             </div>
 
+            {mode === 'verify' && (
             <div className="text-center">
               <button
                 type="button"
@@ -167,9 +212,10 @@ export function ConfirmParentPinModal({
                 ¿Olvidaste tu PIN? Recibir correo de recuperación
               </button>
             </div>
+            )}
 
             {error && (
-              <p className="text-center text-xs font-medium text-rose-600 animate-pulse">
+              <p className="text-center text-xs font-medium text-rose-700 bg-rose-50 p-2 rounded-lg border border-rose-100">
                 {error}
               </p>
             )}
@@ -195,7 +241,7 @@ export function ConfirmParentPinModal({
                 className="flex-1 bg-bloom-500 text-white hover:bg-bloom-600"
                 disabled={loading || pin.join('').length !== 4}
               >
-                {loading ? 'Verificando...' : 'Confirmar'}
+                {loading ? 'Comprobando...' : mode === 'create' ? 'Continuar' : mode === 'confirm' ? 'Guardar PIN' : 'Confirmar'}
               </Button>
             </div>
           </form>

@@ -184,7 +184,7 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 text-xs font-semibold tracking-wide">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>Oferta Early Access: Todo Premium Gratis a las 20 Primeras Familias ({earlyStats.totalFamilies}/20 ocupadas)</span>
+            <span>Familias beta: MIRATEA completo y gratis de por vida para las 20 primeras familias</span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-stone-900 tracking-tight leading-[1.15]">
@@ -465,11 +465,11 @@ export default function LandingPage() {
                 <div className="flex items-center justify-between text-[11px] text-teal-200">
                   <span className="font-medium">
                     {earlyStats.remainingSpots > 0
-                      ? `🔥 ¡Solo quedan ${earlyStats.remainingSpots} plazas gratuitas!`
-                      : '¡Todas las 20 plazas cubiertas!'}
+                      ? `${earlyStats.remainingSpots} de ${earlyStats.maxSpots} plazas beta disponibles`
+                      : 'Las 20 plazas beta ya tienen familia. Gracias.'}
                   </span>
                   <span className="text-amber-300 font-semibold">
-                    {Math.min(100, Math.round((earlyStats.totalFamilies / earlyStats.maxSpots) * 100))}% ocupado
+                    {earlyStats.totalFamilies} {earlyStats.totalFamilies === 1 ? 'familia' : 'familias'} beta
                   </span>
                 </div>
               </div>
@@ -665,7 +665,7 @@ export default function LandingPage() {
             ) : (
               <div className="text-center py-8 space-y-4">
                 <CheckCircle2 className="w-12 h-12 text-teal-600 mx-auto" />
-                <h3 className="text-xl font-bold text-stone-900">¡Solicitud Recibida!</h3>
+                <h3 className="text-xl font-bold text-stone-900">Solicitud recibida</h3>
                 <p className="text-xs text-stone-600">
                   Te contactaremos en las próximas 24h a <strong>{formData.email}</strong> para daros acceso a la cohorte Early Family.
                 </p>

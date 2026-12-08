@@ -31,3 +31,19 @@ describe('Web traffic — límite de privacidad', () => {
     expect(keepOnlyUtmParams('https://miratea.es/landing?token=x')).toBe('https://miratea.es/landing');
   });
 });
+
+describe('webTraffic — token de proyecto', () => {
+  it('usa el token público solo en el dominio de producción', async () => {
+    const { resolveProjectToken, DEFAULT_PUBLIC_PROJECT_TOKEN } = await import('@/infrastructure/analytics/webTraffic');
+    const original = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+    delete process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+    try {
+      expect(resolveProjectToken('miratea.es')).toBe(DEFAULT_PUBLIC_PROJECT_TOKEN);
+      expect(resolveProjectToken('www.miratea.es')).toBe(DEFAULT_PUBLIC_PROJECT_TOKEN);
+      expect(resolveProjectToken('localhost')).toBeNull();
+      expect(resolveProjectToken('miratea.es.evil.com')).toBeNull();
+    } finally {
+      if (original !== undefined) process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN = original;
+    }
+  });
+});

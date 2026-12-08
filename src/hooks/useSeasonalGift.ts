@@ -41,12 +41,13 @@ export function useSeasonalGift() {
         return;
       }
       if (gift.sparks > 0) {
-        await getSparkAdapter().awardBonus(
+        // El servidor valida importe, fechas y entrega única (claim_seasonal_gift).
+        await getSparkAdapter().claimSeasonalGift(
           childId,
           familyId,
+          gift.achievementId,
           gift.sparks,
-          `Regalo de MIRATEA: ${gift.achievementTitle}`,
-          childId
+          `Regalo de MIRATEA: ${gift.achievementTitle}`
         );
         // En modo Supabase el saldo llega por Realtime; en modo demo se refresca aquí.
         await refreshBalance();

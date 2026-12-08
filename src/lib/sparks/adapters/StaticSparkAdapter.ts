@@ -84,4 +84,19 @@ export class StaticSparkAdapter implements ISparkAdapter {
     this._entries.push(entry);
     return { ok: true, data: entry };
   }
+
+  async claimSeasonalGift(
+    childId: string,
+    familyId: string,
+    giftId: string,
+    sparks: number,
+    note: string
+  ): Promise<Result<{ sparks: number; alreadyClaimed: boolean }>> {
+    const marker = `[${giftId}]`;
+    const alreadyClaimed = this._entries.some(e => e.child_id === childId && (e.note ?? '').endsWith(marker));
+    if (alreadyClaimed) return { ok: true, data: { sparks: 0, alreadyClaimed: true } };
+    const res = await this.awardBonus(childId, familyId, sparks, `${note} ${marker}`, childId);
+    if (!res.ok) return { ok: false, error: res.error };
+    return { ok: true, data: { sparks, alreadyClaimed: false } };
+  }
 }

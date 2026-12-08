@@ -11,6 +11,9 @@ This version of Next.js has breaking changes — APIs, conventions, and file str
 5. **Ajustes Centralizados**: La Fuente de Lectura Adaptada (OpenDyslexic) y la opción "Menos Efectos y Animaciones" residen de forma unificada en la Pestaña de Ajustes (`Tab 5 / profile`). La barra superior del header se mantiene limpia sin botones redundantes.
 6. **Sin Punición**: Prohibido usar contadores de rachas destructivos. El compañero Lumi jamás pierde nivel.
 7. **Inmutabilidad del Ícono de MIRATEA**: El icono oficial de MIRATEA (`icon.svg` / `icon-192x192.png` / `icon-512x512.png` / `favicon.ico`) es inmutable y definitivo. Queda estrictamente prohibido modificarlo o sustituirlo a menos que el usuario lo exija explícitamente. Forma parte integral del Favicon, PWA e identidad de la app.
+8. **Despliegue estático y Edge Functions**: Producción es una exportación estática en `https://miratea.es` (sin `basePath`). Las rutas `/api/*` no existen en producción: la IA se llama con `callAi()` (`src/lib/ai/aiGateway.ts`), que usa las Edge Functions `decompose` y `companion-chat` (sesión obligatoria, límite de uso en `public.ai_usage`, datos del menor anonimizados).
+9. **Seguridad en Supabase**: Funciones SQL nuevas con `search_path` fijo y sin `EXECUTE` para `anon` salvo necesidad. Rol, familia y PIN de un perfil no se modifican desde el cliente. PIN parental solo con `verify_parent_pin` / `set_parent_pin`.
+10. **Migraciones sincronizadas**: El nombre de cada archivo de `supabase/migrations/` coincide con la versión aplicada en Supabase. Prohibido `migration repair` sin verificar que los objetos existen.
 
 ## Gobernanza Permanente de Versionado y Release
 1. **Fuente Única Técnica de Versionado**: `package.json` es la ÚNICA fuente técnica canónica de la versión de la aplicación. `PROJECT_CONTEXT.md` refleja el estado contextual pero NO sustituye la fuente técnica.
