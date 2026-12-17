@@ -1,12 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { decomposeGoalWithAI } from '@/lib/goals/decomposeAI';
 import { getGoalsAdapter } from '@/lib/adapters';
+import { DEFAULT_CHILD_GOAL_SPARK_LIMIT, suggestedStepSparks, type GoalTemplate } from '@/lib/goals/goalFollowUp';
+import type { CreateChildGoalResult } from '@/lib/goals/adapters/IGoalsAdapter';
+import type { GoalWithMicrotasks } from '@/types';
 
 const goalsAdapter = getGoalsAdapter();
 
-export function useGoalProposals(familyId?: string, childId?: string, onSubmitted?: () => void) {
+/**
+ * Creación de objetivos por parte del niño. Si la suma de Sparks ✦ cabe en el límite de su
+ * familia, empieza ya; si no, se lo enseña a sus padres. También sirve para rehacer una
+ * propuesta (la suya o una que le proponen sus padres).
+ */
+export function useGoalProposals(
+  familyId?: string,
+  childId?: string,
+  onSubmitted?: (result: CreateChildGoalResult, title: string) => void
+) {
   const [isProposingGoal, setIsProposingGoal] = useState(false);
   const [goalPropTitle, setGoalPropTitle] = useState('');
   const [goalPropWhy, setGoalPropWhy] = useState('');
@@ -14,6 +26,17 @@ export function useGoalProposals(familyId?: string, childId?: string, onSubmitte
   const [goalPropSubmitting, setGoalPropSubmitting] = useState(false);
   const [goalPropError, setGoalPropError] = useState('');
   const [isGeneratingAIDecompose, setIsGeneratingAIDecompose] = useState(false);
+  const [reviseGoalId, setReviseGoalId] = useState<string | null>(null);
+  const [sparkLimit, setSparkLimit] = useState(DEFAULT_CHILD_GOAL_SPARK_LIMIT);
+
+  useEffect(() => {
+    if (!familyId) return;
+    let cancelled = false;
+    goalsAdapter.getChildGoalSparkLimit(familyId).then(limit => {
+      if (!cancelled) setSparkLimit(limit);
+    });
+    return () => { cancelled = true; };
+  }, [familyId, isProposingGoal]);
 
   const resetGoalProposalForm = () => {
     setGoalPropTitle('');
@@ -22,6 +45,24 @@ export function useGoalProposals(familyId?: string, childId?: string, onSubmitte
     setGoalPropError('');
     setGoalPropSubmitting(false);
     setIsGeneratingAIDecompose(false);
+    setReviseGoalId(null);
+  };
+
+  /** Abrir el formulario con una idea de la lista. */
+  const startFromTemplate = (template: GoalTemplate) => {
+    setGoalPropTitle(template.title);
+    setGoalPropWhy(template.why);
+    setGoalPropSteps([...template.steps]);
+  };
+
+  /** Abrir el formulario para cambiar una propuesta (propia o de los padres). */
+  const startRevision = (goal: GoalWithMicrotasks) => {
+    resetGoalProposalForm();
+    setGoalPropTitle(goal.title);
+    setGoalPropWhy(goal.why ?? '');
+    setGoalPropSteps(goal.microtasks.length > 0 ? goal.microtasks.map(t => t.title) : ['', '', '']);
+    setReviseGoalId(goal.id);
+    setIsProposingGoal(true);
   };
 
   const setGoalPropStepValue = (index: number, value: string) => {
@@ -73,57 +114,55 @@ export function useGoalProposals(familyId?: string, childId?: string, onSubmitte
 
   const handleProposeGoalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!goalPropTitle.trim()) {
-      setGoalPropError('Ingresa un título para tu aventura.');
+    const title = goalPropTitle.trim();
+    if (!title) {
+      setGoalPropError('Ponle un nombre a lo que quieres conseguir.');
       return;
     }
     if (!childId || !familyId) {
-      setGoalPropError('Error de autenticación.');
+      setGoalPropError('Parece que se ha cerrado la sesión. Vuelve a entrar e inténtalo otra vez.');
+      return;
+    }
+
+    const steps = goalPropSteps.map(s => s.trim()).filter(Boolean);
+    if (steps.length === 0) {
+      setGoalPropError('Escribe al menos un paso, o pídele ideas a Lumi.');
       return;
     }
 
     setGoalPropSubmitting(true);
     setGoalPropError('');
 
-    const rawSteps = goalPropSteps.map((s) => s.trim()).filter(Boolean);
-    const stepsToUse =
-      rawSteps.length > 0
-        ? rawSteps
-        : [
-            'Paso 1: Empezar a explorar',
-            'Paso 2: Practicar con paciencia',
-            'Paso 3: Celebrar el logro',
-          ];
-
-    const result = await goalsAdapter.createGoal({
+    const result = await goalsAdapter.createChildGoal({
       family_id: familyId,
       child_id: childId,
-      created_by: childId,
-      title: goalPropTitle.trim(),
+      title,
       why: goalPropWhy.trim() || undefined,
-      co_created: true,
-      one_per_day: true,
-      status: 'paused',
-      microtasks: stepsToUse.map((t, idx) => ({
+      revise_goal_id: reviseGoalId ?? undefined,
+      steps: steps.slice(0, 8).map((t, idx, all) => ({
         title: t,
-        position: idx + 1,
-        spark_value: (idx + 1) * 2,
-        value_dimensions: ['autonomy'],
-        effort_level: idx === 0 ? 'easy' : idx === stepsToUse.length - 1 ? 'stretch' : 'medium',
+        spark_value: suggestedStepSparks(idx, all.length),
+        effort_level: idx === 0 ? 'easy' : idx === all.length - 1 ? 'stretch' : 'medium',
       })),
     });
 
     setGoalPropSubmitting(false);
 
     if (!result.ok) {
-      setGoalPropError(result.error.message || 'No se pudo enviar la propuesta.');
+      setGoalPropError('No se ha podido guardar. Prueba otra vez en un momento.');
       return;
     }
 
     resetGoalProposalForm();
     setIsProposingGoal(false);
-    onSubmitted?.();
+    onSubmitted?.(result.data, title);
   };
+
+  /** Sparks que sumaría el objetivo tal como está escrito ahora. */
+  const draftTotalSparks = (() => {
+    const count = goalPropSteps.map(s => s.trim()).filter(Boolean).length;
+    return Array.from({ length: count }, (_, i) => suggestedStepSparks(i, count)).reduce((a, b) => a + b, 0);
+  })();
 
   return {
     isProposingGoal,
@@ -156,5 +195,10 @@ export function useGoalProposals(familyId?: string, childId?: string, onSubmitte
     handleAIDecomposeInModal,
     handleProposeGoalSubmit,
     resetGoalProposalForm,
+    startFromTemplate,
+    startRevision,
+    isRevisingGoal: reviseGoalId !== null,
+    childGoalSparkLimit: sparkLimit,
+    draftTotalSparks,
   };
 }

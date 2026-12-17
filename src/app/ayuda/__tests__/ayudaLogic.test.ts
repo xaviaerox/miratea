@@ -51,12 +51,14 @@ describe('Guía de Ayuda de MIRATEA (Lógica y Reglas Inmutables)', () => {
     expect(securityFaq).toBeDefined();
     expect(securityFaq?.answer).toContain('PiiSanitizer');
     expect(securityFaq?.answer).toContain('Zero-PII');
+    expect(securityFaq?.answer).toContain('[CHILD_NAME]');
   });
 
-  it('debe orientar al usuario hacia la Pestaña de Ajustes para OpenDyslexic y Menos Efectos (Regla 5)', () => {
+  it('debe orientar al usuario hacia la pestaña de Ajustes para OpenDyslexic y Menos movimiento (Regla 5)', () => {
     const accessFaq = GUIDE_FAQS.find(f => f.category === 'accesibilidad');
     expect(accessFaq).toBeDefined();
-    expect(accessFaq?.answer).toContain('Pestaña de Ajustes');
+    expect(accessFaq?.answer).toContain('pestaña de Ajustes');
+    expect(accessFaq?.answer).toContain('Menos movimiento');
     expect(accessFaq?.answer).toContain('OpenDyslexic');
   });
 });

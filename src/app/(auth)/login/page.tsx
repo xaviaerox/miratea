@@ -44,7 +44,7 @@ export default function LoginPage() {
   return (
     <Card>
       <h2 className="font-display text-2xl text-stone-800 mb-6 text-center">
-        Bienvenido de nuevo
+        Hola de nuevo
       </h2>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">

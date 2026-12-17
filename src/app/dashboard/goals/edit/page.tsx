@@ -57,7 +57,7 @@ function EditGoalClient() {
   useEffect(() => {
     if (!id) {
       queueMicrotask(() => {
-        setError('ID de objetivo no proporcionado');
+        setError('No se ha encontrado el objetivo.');
         setFetching(false);
       });
       return;
@@ -86,7 +86,7 @@ function EditGoalClient() {
           completed_by: t.completed_by,
         })));
       } else {
-        setError('No se pudo cargar el objetivo.');
+        setError('No se ha podido cargar el objetivo.');
       }
       setFetching(false);
     });
@@ -211,7 +211,7 @@ function EditGoalClient() {
           className="text-stone-400 hover:text-stone-600 text-lg">←</button>
         <h1 className="font-display text-2xl text-stone-800">
           {step === 'form' ? 'Editar objetivo' :
-           step === 'decompose' ? 'Pensando pasos...' :
+           step === 'decompose' ? 'Pensando pasos…' :
            'Revisar pasos'}
         </h1>
       </div>
@@ -314,7 +314,7 @@ function EditGoalClient() {
                 disabled={!title.trim()}
                 className="w-full"
               >
-                Editar pasos directos →
+                Cambiar los pasos a mano →
               </Button>
 
               <button
@@ -322,7 +322,7 @@ function EditGoalClient() {
                 disabled={decomposing || !title.trim()}
                 className="text-sm text-bloom-500 hover:text-bloom-700 text-center mt-1"
               >
-                Regenerar pasos con IA ✦
+                Proponer otros pasos con IA ✦
               </button>
             </div>
           )}
@@ -418,7 +418,7 @@ function EditGoalClient() {
                 disabled={decomposing}
                 className="text-sm text-stone-400 hover:text-stone-600 text-center"
               >
-                Regenerar pasos con IA
+                Proponer otros pasos
               </button>
             </div>
           )}

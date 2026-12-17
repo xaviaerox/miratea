@@ -250,7 +250,7 @@ export function RoutinesToday({ onComplete }: RoutinesTodayProps) {
                 }}
                 className="w-full mt-2 bg-transparent border-red-200 text-red-650 hover:bg-red-50 hover:border-red-350 transition-all cursor-pointer"
               >
-                Desmarcar rutina ✕
+                Desmarcar ✕
               </Button>
             ) : (
               <Button

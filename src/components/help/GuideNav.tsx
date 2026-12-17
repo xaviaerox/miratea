@@ -23,17 +23,17 @@ export interface GuideCategory {
 
 export const GUIDE_CATEGORIES: GuideCategory[] = [
   { id: 'todos', label: 'Todo', icon: Compass },
-  { id: 'filosofia', label: 'Filosofía y Valores', icon: Heart },
-  { id: 'registro', label: 'Registro Parental', icon: UserPlus },
-  { id: 'familias', label: 'Familias e Hijos', icon: Users },
-  { id: 'lumi', label: 'Compañero Lumi', icon: Sparkles },
-  { id: 'rutinas', label: 'Rutinas Visuales', icon: CheckCircle2 },
-  { id: 'metas', label: 'Metas con IA', icon: Target },
-  { id: 'sparks', label: 'Sparks ✦ y Premios', icon: Award },
-  { id: 'calma', label: 'Rincón de Calma', icon: Heart },
-  { id: 'seguridad', label: 'Seguridad y PIN', icon: ShieldCheck },
+  { id: 'filosofia', label: 'Qué es', icon: Heart },
+  { id: 'registro', label: 'Crear cuenta', icon: UserPlus },
+  { id: 'familias', label: 'Conectar hijos', icon: Users },
+  { id: 'lumi', label: 'Lumi', icon: Sparkles },
+  { id: 'rutinas', label: 'Rutinas', icon: CheckCircle2 },
+  { id: 'metas', label: 'Objetivos', icon: Target },
+  { id: 'sparks', label: 'Sparks ✦ y premios', icon: Award },
+  { id: 'calma', label: 'Calma', icon: Heart },
+  { id: 'seguridad', label: 'Seguridad', icon: ShieldCheck },
   { id: 'accesibilidad', label: 'Accesibilidad', icon: Glasses },
-  { id: 'faq', label: 'Preguntas Frecuentes', icon: HelpCircle },
+  { id: 'faq', label: 'Preguntas', icon: HelpCircle },
 ];
 
 interface GuideNavProps {

@@ -23,7 +23,7 @@ export function RewardIconPicker({ value, onChange, className }: RewardIconPicke
       <div className="flex items-center justify-between">
         <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider font-display flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-          <span>Icono Representativo</span>
+          <span>Dibujo</span>
         </label>
         <span className="text-[11px] text-stone-400 font-body">Elige uno o escribe el tuyo</span>
       </div>

@@ -25,11 +25,11 @@ export function OnboardingGuide({
   const { trackEvent } = useAnalytics();
 
   const steps = [
-    { id: 'child', label: 'Crear perfil infantil', done: hasChildProfile },
-    { id: 'companion', label: 'Elegir y nombrar al compañero Lumi', done: hasCompanion },
-    { id: 'routine', label: 'Crear primera rutina diaria', done: hasRoutine },
-    { id: 'task', label: 'Completar primera tarea', done: hasCompletedTask },
-    { id: 'spark', label: 'Obtener primer Spark ✦', done: hasEarnedSpark },
+    { id: 'child', label: 'Crear el perfil de vuestro hijo', done: hasChildProfile },
+    { id: 'companion', label: 'Ponerle nombre a su compañero', done: hasCompanion },
+    { id: 'routine', label: 'Crear la primera rutina', done: hasRoutine },
+    { id: 'task', label: 'Hacer el primer paso', done: hasCompletedTask },
+    { id: 'spark', label: 'Ganar la primera Spark ✦', done: hasEarnedSpark },
   ];
 
   const completedCount = steps.filter((s) => s.done).length;
@@ -61,11 +61,11 @@ export function OnboardingGuide({
 
       <div className="flex items-center gap-2 mb-2 text-amber-300 font-display font-bold text-base">
         <Sparkles className="w-5 h-5" />
-        <span>Activación Familiar MIRATEA</span>
+        <span>Primeros pasos</span>
       </div>
 
       <p className="text-xs text-teal-100 max-w-xl leading-relaxed mb-4">
-        Completa estos 5 micropasos iniciales para experimentar el primer avance en autonomía con tu hijo en menos de 10 minutos.
+        Cinco pasos para empezar. En unos 10 minutos lo tenéis listo.
       </p>
 
       {/* PROGRESS BAR */}

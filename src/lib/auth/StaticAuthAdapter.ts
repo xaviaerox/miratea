@@ -24,7 +24,7 @@ const STATIC_PARENT: Profile = {
   id: 'static-parent-1',
   family_id: 'static-family-1',
   role: 'parent',
-  display_name: 'Parent',
+  display_name: 'Mamá',
   avatar_seed: 'parent-seed',
   onboarding_complete: true,
   created_at: new Date().toISOString(),

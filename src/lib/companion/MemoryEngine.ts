@@ -27,25 +27,25 @@ export function selectMemoryDialogue(
   switch (latest.memory_type) {
     case 'routine_constancy_milestone': {
       const rTitle = latest.metadata.routine_title ?? 'tu rutina';
-      text = `He estado pensando en lo constante que has sido con la rutina de "${rTitle}". ¡Eso es genial!`;
+      text = `Me he fijado en que haces la rutina «${rTitle}» muchos días. Eso es cuidarte.`;
       break;
     }
 
     case 'difficult_checkin': {
       const emoDetail = latest.metadata.emotion_word ? ` (${latest.metadata.emotion_word})` : '';
-      text = `Ayer te sentías un poco abrumado o cansado${emoDetail}. Quería decirte que estoy aquí contigo hoy, sin prisa.`;
+      text = `Hace poco no estabas bien${emoDetail}. Hoy estoy aquí, sin prisa.`;
       break;
     }
 
     case 'adventure_complete': {
-      const advTitle = latest.metadata.adventure_title ?? 'tu aventura';
-      text = `¡Aún me acuerdo de cuando completamos juntos la aventura de "${advTitle}"! Fue un paso muy bonito.`;
+      const advTitle = latest.metadata.adventure_title ?? 'tu objetivo';
+      text = `Me acuerdo de cuando conseguiste «${advTitle}». Qué bonito fue.`;
       break;
     }
 
     case 'parent_badge_award': {
       const bName = latest.metadata.badge_name ?? 'valores';
-      text = `¡Mira! Tus papás te han dejado una insignia de "${bName}" en tus recuerdos. ¿Vamos a verla juntos?`;
+      text = `¡Mira! Tu familia te ha dado una insignia: «${bName}». ¿La vemos?`;
       break;
     }
 

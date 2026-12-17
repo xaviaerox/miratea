@@ -4,6 +4,10 @@ import { useState } from 'react';
 import { CompanionWidget } from '@/components/companion/CompanionWidget';
 import { RoutinesToday } from '@/components/routines/RoutinesToday';
 import { ActiveGoalStep } from '@/components/goals/ActiveGoalStep';
+import { GoalCheckinCard, ParentProposalCard, RestingGoalCard, WaitingProposalCard } from '@/components/goals/GoalFollowUpCards';
+import { FamilyChallengesSection } from '@/components/challenges/FamilyChallengesSection';
+import { isSupabase } from '@/lib/adapters';
+import { needsChildCheckin } from '@/lib/goals/goalFollowUp';
 import { SparkBadge } from '@/components/ui/SparkBadge';
 import { CheckinPromptCard } from '@/components/emotional/CheckinPromptCard';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -18,7 +22,6 @@ import {
   MessageSquare,
   Sparkles,
   Compass,
-  Clock,
   Plus,
   Heart,
   Settings,
@@ -131,21 +134,21 @@ function getCooldownStatus(reward: Reward, lastRedeemStr?: string): { isLocked: 
 }
 
 function getWorldPhase(score: number): { phase: 'seed' | 'sprout' | 'bloom'; label: string; icon: string } {
-  if (score >= 100) return { phase: 'bloom', label: 'Esplendor', icon: '✿' };
+  if (score >= 100) return { phase: 'bloom', label: 'Flor', icon: '✿' };
   if (score >= 31) return { phase: 'sprout', label: 'Brote', icon: '✣' };
   return { phase: 'seed', label: 'Semilla', icon: '○' };
 }
 
 function getWorldProgress(score: number): { percent: number; nextLabel: string } {
   if (score >= 100) {
-    return { percent: 100, nextLabel: 'Esplendor máximo' };
+    return { percent: 100, nextLabel: 'en flor' };
   }
   if (score >= 31) {
     const percent = Math.round(((score - 31) / 69) * 100);
-    return { percent, nextLabel: 'para Esplendor' };
+    return { percent, nextLabel: 'hasta la flor' };
   }
   const percent = Math.round((score / 30) * 100);
-  return { percent, nextLabel: 'para Brote' };
+  return { percent, nextLabel: 'hasta el brote' };
 }
 
 
@@ -192,6 +195,8 @@ export default function HomePage() {
     checkRoutinesStatus,
     activeGoals,
     proposedGoals,
+    awaitingGoals,
+    restingGoals,
     activeGoal,
     nextTask,
     fetchActiveGoal,
@@ -215,6 +220,11 @@ export default function HomePage() {
     isGeneratingAIDecompose,
     handleAIDecomposeInModal,
     handleProposeGoalSubmit,
+    startFromTemplate,
+    startRevision,
+    isRevisingGoal,
+    childGoalSparkLimit,
+    draftTotalSparks,
     handleCompanionTap,
     checkinStep,
     setCheckinStep,
@@ -352,7 +362,7 @@ export default function HomePage() {
           <button
             onClick={() => setShowRewards(true)}
             className="text-xs font-bold px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-stone-200/80 hover:border-amber-300 text-stone-700 hover:bg-white shadow-soft transition-all hover:scale-[1.02] active:scale-95 cursor-pointer flex items-center gap-1.5"
-            title="Catálogo de Premios y Recompensas"
+            title="Premios"
           >
             <Gift className="w-3.5 h-3.5 text-amber-600" />
             <span>Canjear</span>
@@ -403,7 +413,7 @@ export default function HomePage() {
                 return (
                   <div className="w-full max-w-xs px-4 py-2.5 bg-white/85 backdrop-blur-sm rounded-2xl border border-stone-200/80 mb-2 flex flex-col gap-1.5 shadow-soft">
                     <div className="flex justify-between text-[10px] font-bold text-stone-600 uppercase tracking-wider">
-                      <span>Crecimiento del Mundo</span>
+                      <span>Tu mundo</span>
                       <span className="text-stone-800 font-extrabold">{percent}% {nextLabel}</span>
                     </div>
                     <div className="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
@@ -424,18 +434,18 @@ export default function HomePage() {
                   className="w-full max-w-xs px-5 py-4 bg-emerald-50/90 border border-emerald-200 rounded-[28px] text-center shadow-soft mb-2"
                 >
                   <p className="text-xl mb-1">🌟</p>
-                  <h4 className="font-display text-xs font-bold text-emerald-900">¡Todo listo por hoy!</h4>
+                  <h4 className="font-display text-xs font-bold text-emerald-900">Ya has hecho todo lo de hoy</h4>
                   <p className="text-[10px] text-emerald-800 font-body mt-1 leading-relaxed">
-                    Has hecho un trabajo increíble hoy. Relájate, disfruta de tu mundo y platica libremente con {display?.name}.
+                    Ahora puedes descansar, mirar tu mundo o hablar con {display?.name}.
                   </p>
                 </motion.div>
               )}
 
               {/* Ambient visual state description */}
               <p className="text-stone-600 text-center text-xs italic font-body max-w-xs mb-2 leading-relaxed">
-                {activeWorldPhase.phase === 'seed' && 'El entorno se encuentra en calma, cuidando de una semilla.'}
-                {activeWorldPhase.phase === 'sprout' && 'Pequeños brotes de naturaleza comienzan a asomar en los rincones.'}
-                {activeWorldPhase.phase === 'bloom' && '¡El entorno irradia flores y una luz vibrante debido a tu crecimiento!'}
+                {activeWorldPhase.phase === 'seed' && 'Tu mundo está tranquilo. Hay una semilla esperando.'}
+                {activeWorldPhase.phase === 'sprout' && 'Empiezan a salir brotes por los rincones.'}
+                {activeWorldPhase.phase === 'bloom' && 'Tu mundo está lleno de flores.'}
               </p>
 
               {/* Viewport container representing the magical terrarium/world */}
@@ -498,9 +508,9 @@ export default function HomePage() {
               className="flex flex-col gap-4 py-4 w-full"
             >
               <div className="text-center mb-1">
-                <h2 className="text-xl font-display text-stone-850">Mis Rutinas</h2>
+                <h2 className="text-xl font-display text-stone-850">Mis rutinas</h2>
                 <p className="text-xs text-stone-400 font-body mt-1">
-                  Pasos diarios para cultivar hábitos positivos
+                  Lo que haces cada día, paso a paso
                 </p>
               </div>
 
@@ -533,9 +543,9 @@ export default function HomePage() {
             >
               <div className="flex items-center justify-between mb-1">
                 <div className="text-left">
-                  <h2 className="text-xl font-display text-stone-850">Aventuras y Objetivos</h2>
+                  <h2 className="text-xl font-display text-stone-850">Mis objetivos</h2>
                   <p className="text-xs text-stone-400 font-body mt-0.5">
-                    Pasos significativos acompañados de tu compañero
+                    Cosas que quieres conseguir, poco a poco
                   </p>
                 </div>
                 <button
@@ -543,39 +553,59 @@ export default function HomePage() {
                   className="text-xs font-bold px-3.5 py-2 rounded-full bg-amber-500/15 backdrop-blur-md text-amber-950 border border-amber-300/90 hover:bg-amber-500/25 shadow-soft transition-all hover:scale-[1.03] active:scale-95 cursor-pointer whitespace-nowrap flex items-center gap-1.5"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Sugerir Meta</span>
+                  <span>Algo nuevo</span>
                 </button>
               </div>
 
-              {proposedGoals.length > 0 && (
+              <FamilyChallengesSection
+                onContributed={(result, message) => {
+                  if (display) setDialogue({ text: message, durationMs: 6000 });
+                  // En producción la celebración llega por tiempo real desde spark_ledger.
+                  if (!isSupabase() && result.sparks_earned > 0) {
+                    setCurrentCelebration({
+                      id: Math.random().toString(),
+                      delta: result.sparks_earned,
+                      note: result.completed ? '¡Reto en familia conseguido!' : 'Aportación al reto en familia',
+                    });
+                  }
+                }}
+              />
+
+              {(awaitingGoals.length > 0 || proposedGoals.length > 0) && (
                 <div className="flex flex-col gap-3 w-full mb-1">
-                  {proposedGoals.map(p => (
-                    <div key={p.id} className="bg-amber-50/80 border border-amber-200/80 rounded-3xl p-4 shadow-soft flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="font-display font-semibold text-stone-800 text-sm">{p.title}</h4>
-                            <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
-                              Esperando aprobación
-                            </span>
-                          </div>
-                          {p.why && <p className="text-xs text-stone-500 italic mt-0.5">"{p.why}"</p>}
-                          <p className="text-[11px] text-amber-700 mt-1">
-                            Tus papás lo revisarán pronto para que podáis empezar la aventura juntos.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                  {awaitingGoals.map(g => (
+                    <ParentProposalCard
+                      key={g.id}
+                      goal={g}
+                      onAccepted={() => {
+                        fetchActiveGoal();
+                        if (display) setDialogue({ text: `¡Vamos allá con «${g.title}»!`, durationMs: 5000 });
+                      }}
+                      onChange={startRevision}
+                      onDeclined={() => {
+                        fetchActiveGoal();
+                        if (display) setDialogue({ text: 'Vale, lo dejamos. Siempre puedes proponer otra cosa.', durationMs: 5000 });
+                      }}
+                    />
                   ))}
+                  {proposedGoals.map(p => <WaitingProposalCard key={p.id} goal={p} />)}
                 </div>
               )}
 
               {activeGoals.length > 0 ? (
                 <div className="flex flex-col gap-4 w-full">
                   {activeGoals.map(g => (
+                    <div key={g.id} className="flex flex-col gap-3">
+                    {needsChildCheckin(g) && (
+                      <GoalCheckinCard
+                        goal={g}
+                        onDone={(lumiSays) => {
+                          fetchActiveGoal();
+                          if (display) setDialogue({ text: lumiSays, durationMs: 6000 });
+                        }}
+                      />
+                    )}
                     <ActiveGoalStep
-                      key={g.id}
                       goal={g}
                       onComplete={(task, sparks) => {
                         fetchActiveGoal();
@@ -584,22 +614,32 @@ export default function HomePage() {
                           setCurrentCelebration({
                             id: Math.random().toString(),
                             delta: sparks,
-                            note: `¡Completaste el capítulo: ${task.title}! ✦`
+                            note: `${task.title} ✓`
                           });
                         }
                       }}
                     />
+                    </div>
+                  ))}
+                  {restingGoals.map(g => (
+                    <RestingGoalCard key={g.id} goal={g} onResumed={fetchActiveGoal} />
                   ))}
                 </div>
-              ) : proposedGoals.length === 0 ? (
+              ) : restingGoals.length > 0 ? (
+                <div className="flex flex-col gap-3 w-full">
+                  {restingGoals.map(g => (
+                    <RestingGoalCard key={g.id} goal={g} onResumed={fetchActiveGoal} />
+                  ))}
+                </div>
+              ) : proposedGoals.length === 0 && awaitingGoals.length === 0 ? (
                 <div className="bg-white rounded-3xl p-6 border border-stone-150 shadow-soft text-center flex flex-col items-center gap-4 max-w-sm mx-auto w-full mt-2">
                   <div className="p-3.5 bg-amber-50 text-amber-600 rounded-2xl border border-amber-100/80">
                     <Compass className="w-8 h-8 stroke-[1.75]" />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <h3 className="font-display font-semibold text-stone-700 text-base">¿Tienes una aventura en mente?</h3>
+                    <h3 className="font-display font-semibold text-stone-700 text-base">¿Hay algo que te apetezca conseguir?</h3>
                     <p className="text-xs text-stone-450 font-body leading-relaxed">
-                      Propón una nueva aventura a tus papás para que la aprueben y podáis crear los capítulos juntos.
+                      Cuéntalo y lo partimos en pasos pequeños. Si es corto, puedes empezar sin esperar a nadie.
                     </p>
                   </div>
                   <button
@@ -609,7 +649,7 @@ export default function HomePage() {
                     }}
                     className="w-full text-xs font-bold py-2.5 rounded-2xl bg-bloom-50 text-bloom-600 border border-bloom-100 hover:bg-bloom-100 transition-colors shadow-soft flex items-center justify-center gap-1.5 cursor-pointer font-body"
                   >
-                    <Plus className="w-4 h-4 text-bloom-600" /> Proponer una aventura
+                    <Plus className="w-4 h-4 text-bloom-600" /> Empezar algo nuevo
                   </button>
                 </div>
               ) : null}
@@ -629,7 +669,7 @@ export default function HomePage() {
               <div className="text-center mb-1">
                 <h2 className="text-xl font-display text-stone-850">¿Cómo estoy?</h2>
                 <p className="text-xs text-stone-400 font-body mt-1">
-                  Reflexiona sobre tus sentimientos y compártelo con tu compañero
+                  Cuéntale a {display?.name ?? 'Lumi'} cómo te sientes
                 </p>
               </div>
 
@@ -641,7 +681,7 @@ export default function HomePage() {
                   </div>
                   <div>
                     <h3 className="text-xs font-bold text-teal-900 font-display">Rincón de Calma</h3>
-                    <p className="text-[11px] text-teal-700/80 font-body">Respiración guiada (4-4-4-4) para autoregularte</p>
+                    <p className="text-[11px] text-teal-700/80 font-body">Respirar despacio para calmarte</p>
                   </div>
                 </div>
                 <button
@@ -657,7 +697,7 @@ export default function HomePage() {
                 <div className="p-4 bg-amber-50 border border-amber-100 rounded-3xl flex items-start gap-2.5 text-xs text-amber-800 font-medium leading-relaxed animate-fade-in shadow-soft">
                   <span className="text-sm">✨</span>
                   <p>
-                    Puedes registrar cómo te sientes en cualquier momento, pero solo ganarás Sparks ✦ y afecto con tu compañero una vez cada 8 horas.
+                    Puedes contar cómo estás siempre que quieras. Las Sparks ✦ se ganan una vez cada 8 horas.
                   </p>
                 </div>
               )}
@@ -699,7 +739,7 @@ export default function HomePage() {
                       className="flex flex-col gap-4 w-full"
                     >
                       <p className="font-display text-sm font-bold text-stone-500 uppercase tracking-wider text-center">
-                        Paso 1 de 4: Tu Energía
+                        Paso 1 de 4: tu energía
                       </p>
                       <p className="font-display text-lg text-stone-700 text-center font-bold">
                         ¿Cuánta energía tienes ahora?
@@ -714,13 +754,13 @@ export default function HomePage() {
                               if (display) {
                                 if (opt.value <= 2) {
                                   setCheckinDialogue({
-                                    text: `Entiendo, a veces tenemos las pilas bajas... 🔋 ¿Cómo te sientes por dentro?`,
+                                    text: `Vale, hoy hay pocas pilas. 🔋 ¿Y cómo te sientes por dentro?`,
                                     durationMs: 5000,
                                     animationCue: 'breathe'
                                   });
                                 } else {
                                   setCheckinDialogue({
-                                    text: `¡Se nota esa energía! ⚡ ¿Cómo te sientes por dentro?`,
+                                    text: `¡Cuánta energía! ⚡ ¿Y cómo te sientes por dentro?`,
                                     durationMs: 5000,
                                     animationCue: 'bounce'
                                   });
@@ -754,7 +794,7 @@ export default function HomePage() {
                       className="flex flex-col gap-4 w-full"
                     >
                       <p className="font-display text-sm font-bold text-stone-500 uppercase tracking-wider text-center">
-                        Paso 2 de 4: Tu Estado de Ánimo
+                        Paso 2 de 4: cómo te sientes
                       </p>
                       <p className="font-display text-lg text-stone-700 text-center font-bold">
                         ¿Cómo te sientes por dentro?
@@ -769,19 +809,19 @@ export default function HomePage() {
                               if (display) {
                                 if (opt.value >= 4) {
                                   setCheckinDialogue({
-                                    text: `¡Qué alegría sentir eso! 🌈 ¿Hay alguna palabra que lo describa?`,
+                                    text: `Qué bien. ¿Hay alguna palabra para eso?`,
                                     durationMs: 5000,
                                     animationCue: 'jump'
                                   });
                                 } else if (opt.value <= 2) {
                                   setCheckinDialogue({
-                                    text: `Aquí estoy para escucharte y acompañarte. 💖 ¿Hay alguna palabra para lo que sientes?`,
+                                    text: `Aquí estoy contigo. ¿Hay alguna palabra para lo que sientes?`,
                                     durationMs: 5000,
                                     animationCue: 'wiggle'
                                   });
                                 } else {
                                   setCheckinDialogue({
-                                    text: `Ya veo. ☯ ¿Hay alguna palabra que describa este momento?`,
+                                    text: `Vale. ¿Hay alguna palabra para cómo estás?`,
                                     durationMs: 5000,
                                     animationCue: 'idle'
                                   });
@@ -815,7 +855,7 @@ export default function HomePage() {
                       className="flex flex-col gap-4 w-full"
                     >
                       <p className="font-display text-sm font-bold text-stone-500 uppercase tracking-wider text-center">
-                        Paso 3 de 4: Poner una Palabra
+                        Paso 3 de 4: una palabra
                       </p>
                       <p className="font-display text-lg text-stone-700 text-center font-bold">
                         ¿Hay una palabra que lo describa?
@@ -829,7 +869,7 @@ export default function HomePage() {
                               setCheckinStep('note');
                               if (display) {
                                 setCheckinDialogue({
-                                  text: `"${w}", entiendo perfectamente. ¿Quieres escribirme algo más sobre eso? 📝`,
+                                  text: `«${w}». Te entiendo. ¿Quieres contarme algo más?`,
                                   durationMs: 5000,
                                   animationCue: 'idle'
                                 });
@@ -859,7 +899,7 @@ export default function HomePage() {
                               setCheckinStep('note');
                               if (display) {
                                 setCheckinDialogue({
-                                  text: `"${w}", entiendo. ¿Quieres contarme un poquito más sobre eso? 📝`,
+                                  text: `«${w}». Te entiendo. ¿Quieres contarme algo más?`,
                                   durationMs: 5000,
                                   animationCue: 'idle'
                                 });
@@ -874,7 +914,7 @@ export default function HomePage() {
                             setCheckinStep('note');
                             if (display) {
                               setCheckinDialogue({
-                                text: `"${w}", entiendo. ¿Quieres contarme un poquito más sobre eso? 📝`,
+                                text: `«${w}». Te entiendo. ¿Quieres contarme algo más?`,
                                 durationMs: 5000,
                                 animationCue: 'idle'
                               });
@@ -891,7 +931,7 @@ export default function HomePage() {
                           setCheckinStep('note');
                           if (display) {
                             setCheckinDialogue({
-                              text: `¡Está bien! ¿Quieres contarme algo más en una nota? 📝`,
+                              text: `Vale. ¿Quieres contarme algo más?`,
                               durationMs: 5000,
                               animationCue: 'idle'
                             });
@@ -899,7 +939,7 @@ export default function HomePage() {
                         }}
                         className="text-xs text-stone-400 hover:text-stone-600 text-center cursor-pointer mt-1"
                       >
-                        Saltar esta pregunta
+                        Prefiero no elegir
                       </button>
                     </motion.div>
                   )}
@@ -915,7 +955,7 @@ export default function HomePage() {
                       className="flex flex-col gap-4 w-full"
                     >
                       <p className="font-display text-sm font-bold text-stone-500 uppercase tracking-wider text-center">
-                        Paso 4 de 4: Nota opcional
+                        Paso 4 de 4: una nota, si quieres
                       </p>
                       <p className="font-display text-lg text-stone-700 text-center font-bold">
                         ¿Quieres contar algo más hoy?
@@ -939,7 +979,7 @@ export default function HomePage() {
                         onClick={handleCheckinSubmit}
                         className="text-xs text-stone-400 hover:text-stone-600 text-center cursor-pointer"
                       >
-                        Sin nota, guardar así
+                        Guardar sin nota
                       </button>
                     </motion.div>
                   )}
@@ -968,12 +1008,12 @@ export default function HomePage() {
                           ¡Gracias por contármelo!
                         </p>
                         <p className="text-stone-500 text-xs font-body max-w-xs mx-auto leading-relaxed">
-                          Conocerte mejor me ayuda a estar más cerca de ti y acompañarte en tu día.
+                          Así sé mejor cómo estás.
                         </p>
                       </div>
 
                       <Button variant="secondary" size="md" className="mt-2" onClick={() => setActiveTab('hogar')}>
-                        Volver a Inicio
+                        Volver al inicio
                       </Button>
 
                       {/* Recent check-ins */}
@@ -1007,9 +1047,9 @@ export default function HomePage() {
               className="flex flex-col gap-4 py-4 w-full max-w-sm mx-auto"
             >
               <div className="text-center mb-1">
-                <h2 className="text-xl font-display text-stone-850">Ajustes y Perfil</h2>
+                <h2 className="text-xl font-display text-stone-850">Ajustes</h2>
                 <p className="text-xs text-stone-400 font-body mt-1">
-                  Personalización, entorno y preferencias
+                  Tu perfil, tu mundo y cómo ves la app
                 </p>
               </div>
 
@@ -1023,7 +1063,7 @@ export default function HomePage() {
                   />
                   <div className="text-left">
                     <h3 className="font-display text-lg font-bold text-stone-800">{profile?.display_name}</h3>
-                    <p className="text-xs text-stone-400 font-body">Perfil Infantil</p>
+                    <p className="text-xs text-stone-400 font-body">Tu perfil</p>
                   </div>
                 </div>
                 <button
@@ -1045,7 +1085,7 @@ export default function HomePage() {
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">{selectedWorld.emoji}</span>
                     <div>
-                      <p className="text-xs font-bold text-stone-700">Mundo Actual</p>
+                      <p className="text-xs font-bold text-stone-700">Tu mundo</p>
                       <p className="text-xs text-stone-500">{selectedWorld.name}</p>
                     </div>
                   </div>
@@ -1062,11 +1102,11 @@ export default function HomePage() {
                       <Gift className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-700">Catálogo de Premios</p>
-                      <p className="text-xs text-stone-500">Canjear Sparks ✦ acumuladas ({sparkBalance} Sparks ✦)</p>
+                      <p className="text-xs font-bold text-stone-700">Premios</p>
+                      <p className="text-xs text-stone-500">Tienes {sparkBalance} Sparks ✦ para canjear</p>
                     </div>
                   </div>
-                  <span className="text-xs text-stone-400 font-semibold">Ver Premios ›</span>
+                  <span className="text-xs text-stone-400 font-semibold">Ver premios ›</span>
                 </button>
 
                 {/* Accessibility / Dyslexia Reading Font */}
@@ -1076,8 +1116,8 @@ export default function HomePage() {
                       <BookOpen className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-700">Fuente de Lectura Adaptada</p>
-                      <p className="text-xs text-stone-500">Tipografía facilitada para dislexia (OpenDyslexic)</p>
+                      <p className="text-xs font-bold text-stone-700">Letra más fácil de leer</p>
+                      <p className="text-xs text-stone-500">Una letra pensada para la dislexia (OpenDyslexic)</p>
                     </div>
                   </div>
                   <button
@@ -1086,7 +1126,7 @@ export default function HomePage() {
                       isDyslexicFont ? 'bg-amber-500 text-slate-950 shadow-soft' : 'bg-stone-100 text-stone-600'
                     }`}
                   >
-                    {isDyslexicFont ? 'Activada ✓' : 'Estándar'}
+                    {isDyslexicFont ? 'Activada ✓' : 'Normal'}
                   </button>
                 </div>
 
@@ -1097,8 +1137,8 @@ export default function HomePage() {
                       <Sparkles className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-700">Menos Efectos y Animaciones</p>
-                      <p className="text-xs text-stone-500">Baja estimulación visual y movimiento reducido</p>
+                      <p className="text-xs font-bold text-stone-700">Menos movimiento</p>
+                      <p className="text-xs text-stone-500">Quita animaciones y efectos que pueden cansar la vista</p>
                     </div>
                   </div>
                   <button
@@ -1162,11 +1202,11 @@ export default function HomePage() {
                       <HelpCircle className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-700">Guía de MIRATEA (de la A a la Z)</p>
-                      <p className="text-xs text-stone-500">Aprende cómo funciona el registro, rutinas, Sparks y premios</p>
+                      <p className="text-xs font-bold text-stone-700">Cómo funciona MIRATEA</p>
+                      <p className="text-xs text-stone-500">Rutinas, objetivos, Sparks ✦ y premios</p>
                     </div>
                   </div>
-                  <span className="text-xs text-teal-700 font-semibold">Ver Guía ›</span>
+                  <span className="text-xs text-teal-700 font-semibold">Ver ›</span>
                 </Link>
 
                 {/* Feedback / Support Ticket */}
@@ -1179,11 +1219,11 @@ export default function HomePage() {
                       <MessageSquare className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-700">Sugerencia o Ticket de Soporte</p>
-                      <p className="text-xs text-stone-500">¿Tienes una idea o algo no funciona bien?</p>
+                      <p className="text-xs font-bold text-stone-700">Contarnos algo</p>
+                      <p className="text-xs text-stone-500">¿Tienes una idea o algo no va bien?</p>
                     </div>
                   </div>
-                  <span className="text-xs text-rose-600 font-semibold">Crear Ticket ›</span>
+                  <span className="text-xs text-rose-600 font-semibold">Escribir ›</span>
                 </button>
 
                 {/* Logout */}
@@ -1197,7 +1237,7 @@ export default function HomePage() {
                   className="p-4 bg-rose-500/10 rounded-2xl border border-rose-200/80 flex items-center justify-center gap-2 text-rose-700 text-xs font-bold hover:bg-rose-500/20 transition-all cursor-pointer mt-2"
                 >
                   <LogOut className="w-4 h-4 text-rose-600" />
-                  Cerrar Sesión
+                  Cerrar sesión
                 </button>
               </div>
             </motion.div>
@@ -1216,7 +1256,7 @@ export default function HomePage() {
           {[
             { tab: 'hogar', label: 'Inicio', Icon: Home },
             { tab: 'routines', label: 'Rutinas', Icon: CheckCircle2 },
-            { tab: 'goals', label: 'Objetivo', Icon: Compass },
+            { tab: 'goals', label: 'Objetivos', Icon: Compass },
             { tab: 'checkin', label: 'Cómo estoy', Icon: Heart },
             { tab: 'profile', label: 'Ajustes', Icon: Settings },
           ].map(item => {
@@ -1266,7 +1306,7 @@ export default function HomePage() {
             >
               <div className="flex items-center justify-between border-b border-stone-100 pb-3">
                 <h3 className="font-display text-xl text-stone-800 flex items-center gap-2">
-                  <span>📖</span> Libro de Recuerdos
+                  <span>📖</span> Libro de recuerdos
                 </h3>
                 <button
                   onClick={() => setShowMemoriesModal(false)}
@@ -1314,7 +1354,7 @@ export default function HomePage() {
                                 </p>
                               ) : (
                                 <p className="text-[10px] text-stone-400 italic mt-0.5">
-                                  Otorgada con cariño por tus papás
+                                  Te la ha dado tu familia
                                 </p>
                               )}
                             </div>
@@ -1333,7 +1373,7 @@ export default function HomePage() {
                   {/* Memories Timeline Section */}
                   <div className="flex flex-col gap-2 mt-4">
                     <h4 className="text-xs font-semibold text-stone-400 uppercase tracking-wider">
-                      Línea del Tiempo
+                      Lo que has vivido
                     </h4>
 
                     <div className="flex flex-col gap-3 border-l border-stone-150 ml-2 pl-4">
@@ -1346,12 +1386,12 @@ export default function HomePage() {
                           </span>
                           
                           <div className="font-semibold text-stone-700 mt-0.5">
-                            {mem.memory_type === 'routine_constancy_milestone' && `Completada rutina de ${mem.metadata.routine_title}`}
-                            {mem.memory_type === 'difficult_checkin' && `Superaste un momento difícil`}
-                            {mem.memory_type === 'adventure_complete' && `Completada aventura: ${mem.metadata.adventure_title}`}
+                            {mem.memory_type === 'routine_constancy_milestone' && `Rutina hecha: ${mem.metadata.routine_title}`}
+                            {mem.memory_type === 'difficult_checkin' && `Pasaste un momento difícil`}
+                            {mem.memory_type === 'adventure_complete' && `Objetivo conseguido: ${mem.metadata.adventure_title}`}
                             {mem.memory_type === 'parent_badge_award' && (
                               <>
-                                <span>Recibiste insignia de {mem.metadata.badge_name}</span>
+                                <span>Insignia: {mem.metadata.badge_name}</span>
                                 {mem.metadata.parent_note && (
                                   <p className="text-stone-500 font-medium italic mt-1 font-body text-[10px] pl-1.5 border-l-2 border-amber-200">
                                     &quot;{mem.metadata.parent_note}&quot;
@@ -1371,7 +1411,7 @@ export default function HomePage() {
 
                       {memories.length === 0 && (
                         <p className="text-stone-400 text-left py-4 text-xs italic">
-                          No hay recuerdos grabados aún. Completar rutinas y registrar emociones creará recuerdos.
+                          Todavía no hay recuerdos. Irán apareciendo cuando hagas rutinas o cuentes cómo estás.
                         </p>
                       )}
                     </div>
@@ -1428,7 +1468,7 @@ export default function HomePage() {
                   </div>
 
                   <p className="text-xs text-stone-500 font-body">
-                    Escribe qué premio te gustaría pedir a tus padres y elige un emoji.
+                    Escribe qué te gustaría pedir y elige un dibujo.
                   </p>
 
                   <div className="flex flex-col gap-3">
@@ -1449,7 +1489,7 @@ export default function HomePage() {
 
                     <div className="flex flex-col gap-1.5 font-body">
                       <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                        Elige un icono
+                        Elige un dibujo
                       </span>
                       <div className="flex gap-2">
                         <span className="w-12 h-12 flex items-center justify-center text-2xl bg-stone-100 border border-stone-200 rounded-2xl">
@@ -1475,18 +1515,18 @@ export default function HomePage() {
 
                     <label className="flex flex-col gap-1.5 font-body">
                       <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider font-body">
-                        Sugerir Sparks ✦ (Opcional)
+                        ¿Cuántas Sparks ✦ crees que vale? (si quieres)
                       </span>
                       <input
                         type="number"
                         value={requestSuggestedCost}
                         onChange={e => setRequestSuggestedCost(e.target.value === '' ? '' : Math.max(0, Number(e.target.value)))}
-                        placeholder="Tus padres decidirán el valor final en Sparks ✦"
+                        placeholder="Por ejemplo, 20"
                         min={1}
                         className="w-full px-4 py-2.5 rounded-2xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-bloom-200 text-sm text-stone-700 bg-stone-50/50"
                       />
                       <p className="text-[10px] text-stone-400">
-                        Tus padres decidirán cuántas Sparks ✦ cuesta este premio al aprobarlo.
+                        Al final lo decide tu familia.
                       </p>
                     </label>
                   </div>
@@ -1508,7 +1548,7 @@ export default function HomePage() {
                       disabled={requestSubmitting}
                       className="flex-1 text-xs font-bold py-2.5 rounded-2xl bg-bloom-500 hover:bg-bloom-600 text-white transition-colors shadow-soft"
                     >
-                      {requestSubmitting ? 'Enviando...' : 'Enviar petición'}
+                      {requestSubmitting ? 'Enviando…' : 'Pedírselo'}
                     </button>
                   </div>
                 </form>
@@ -1528,7 +1568,7 @@ export default function HomePage() {
                   </div>
 
                   <p className="text-xs text-stone-500 font-body">
-                    Usa tus sparks ✦ ganadas con esfuerzo para canjear recompensas.
+                    Cambia tus Sparks ✦ por premios que habéis elegido en casa.
                   </p>
 
                   <div className="flex flex-col gap-2.5 max-h-[200px] overflow-y-auto pr-1">
@@ -1575,12 +1615,12 @@ export default function HomePage() {
                             `}
                           >
                             {isRedeeming
-                              ? 'Canjeando...'
+                              ? 'Canjeando…'
                               : cooldown.isLocked
                               ? `⌛ ${cooldown.text}`
                               : canAfford
                               ? 'Canjear'
-                              : 'Faltan sparks'}
+                              : 'Todavía no te llega'}
                           </button>
                         </div>
                       );
@@ -1588,7 +1628,7 @@ export default function HomePage() {
 
                     {rewards.length === 0 && (
                       <p className="text-stone-400 text-center py-8 text-sm italic font-body">
-                        Habla con tus padres para añadir recompensas a tu catálogo.
+                        Todavía no hay premios. Pide a tu familia que añada alguno.
                       </p>
                     )}
                   </div>
@@ -1597,7 +1637,7 @@ export default function HomePage() {
                   {rewardRequests.length > 0 && (
                     <div className="flex flex-col gap-1.5 mt-2 border-t border-stone-100 pt-3">
                       <h4 className="text-xs font-semibold text-stone-400 uppercase tracking-wider font-body">
-                        Tus propuestas pendientes
+                        Lo que has pedido
                       </h4>
                       <div className="flex flex-col gap-1.5 max-h-[100px] overflow-y-auto pr-1">
                         {rewardRequests.map(req => (
@@ -1661,6 +1701,10 @@ export default function HomePage() {
         isGeneratingAI={isGeneratingAIDecompose}
         onAIDecompose={handleAIDecomposeInModal}
         onSubmit={handleProposeGoalSubmit}
+        onPickTemplate={startFromTemplate}
+        sparkLimit={childGoalSparkLimit}
+        draftTotalSparks={draftTotalSparks}
+        isRevising={isRevisingGoal}
       />
 
       {/* WORLDS MODAL */}
@@ -1697,7 +1741,7 @@ export default function HomePage() {
               </div>
 
               <p className="text-xs text-stone-500 font-body">
-                Tu evolución real hace crecer y florecer cada zona. Elige qué mundo quieres visitar hoy:
+                Cada mundo crece con lo que haces. ¿Cuál quieres visitar hoy?
               </p>
 
               <div className="flex flex-col gap-3 overflow-y-auto pr-1">
@@ -1764,7 +1808,7 @@ export default function HomePage() {
             setCurrentCelebration({
               id: Math.random().toString(),
               delta: 1,
-              note: '¡Ganaste 1 Spark ✦ por autorregularte y respirar! 🌸'
+              note: 'Por parar y respirar 🌸'
             });
           }
           await submitCheckin(
@@ -1859,25 +1903,6 @@ export default function HomePage() {
         isOpen={showStoryModal}
         onClose={() => setShowStoryModal(false)}
         story={activeStory}
-      />
-      {/* Goal Proposal Modal */}
-      <GoalProposalModal
-        isOpen={isProposingGoal}
-        onClose={() => setIsProposingGoal(false)}
-        title={goalPropTitle}
-        setTitle={setGoalPropTitle}
-        why={goalPropWhy}
-        setWhy={setGoalPropWhy}
-        steps={goalPropSteps}
-        setStepValue={setGoalPropStepValue}
-        addStep={addGoalPropStep}
-        removeStep={removeGoalPropStep}
-        setTargetStepCount={setTargetStepCount}
-        submitting={goalPropSubmitting}
-        error={goalPropError}
-        isGeneratingAI={isGeneratingAIDecompose}
-        onAIDecompose={handleAIDecomposeInModal}
-        onSubmit={handleProposeGoalSubmit}
       />
     </div>
   );

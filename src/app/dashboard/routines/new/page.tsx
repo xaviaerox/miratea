@@ -223,7 +223,7 @@ export default function NewRoutinePage() {
                 <input
                   value={step.title}
                   onChange={e => updateStep(idx, e.target.value)}
-                  placeholder={`Paso ${idx + 1}...`}
+                  placeholder={`Paso ${idx + 1}…`}
                   className="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-bloom-200 bg-white"
                 />
                 {steps.length > 1 && (

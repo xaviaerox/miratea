@@ -10,6 +10,7 @@ import { useEmotional } from '@/lib/emotional/EmotionalProvider';
 import { getGoalsAdapter, getRoutineAdapter } from '@/lib/adapters';
 import { getWorldPhase } from '@/components/worlds/worldThemes';
 import { getNextMicrotask } from '@/lib/goals/MicrotaskEngine';
+import { isAwaitingChild, isChildProposal, isResting, isStalled } from '@/lib/goals/goalFollowUp';
 import { callAi } from '@/lib/ai/aiGateway';
 import type {
   DialogueLine,
@@ -30,10 +31,10 @@ const goalsAdapter = getGoalsAdapter();
 
 function getRandomLoadingText(): string {
   const lines = [
-    'Escuchando el susurro del viento...',
-    'Observando las estrellas brillantes...',
-    'Buscando una chispa de magia...',
-    'Sintiendo la brisa del reino...',
+    'Escuchando el viento…',
+    'Mirando las estrellas…',
+    'Pensando…',
+    'Un momento…',
   ];
   return lines[Math.floor(Math.random() * lines.length)] || lines[0]!;
 }
@@ -61,6 +62,8 @@ export function useHomeState() {
   // Active goal context for companion chat
   const [activeGoals, setActiveGoals] = useState<GoalWithMicrotasks[]>([]);
   const [proposedGoals, setProposedGoals] = useState<GoalWithMicrotasks[]>([]);
+  const [awaitingGoals, setAwaitingGoals] = useState<GoalWithMicrotasks[]>([]);
+  const [restingGoals, setRestingGoals] = useState<GoalWithMicrotasks[]>([]);
   const [activeGoal, setActiveGoal] = useState<GoalWithMicrotasks | null>(null);
   const [nextTask, setNextTask] = useState<GoalMicrotask | null>(null);
 
@@ -77,13 +80,14 @@ export function useHomeState() {
     goalsAdapter.getGoals(profile.id).then(res => {
       if (res.ok) {
         const activeList = res.data.filter(g => g.status === 'active');
-        const proposedList = res.data.filter(g => g.status === 'paused' && g.co_created);
         setActiveGoals(activeList);
-        setProposedGoals(proposedList);
+        setProposedGoals(res.data.filter(isChildProposal));
+        setAwaitingGoals(res.data.filter(isAwaitingChild));
+        setRestingGoals(res.data.filter(isResting));
 
         const active = activeList[0] || null;
         if (active) {
-          const isStuck = Date.now() - new Date(active.updated_at).getTime() > 48 * 60 * 60 * 1000;
+          const isStuck = isStalled(active);
           const task = getNextMicrotask(active.microtasks);
           if (task) {
             (task as GoalMicrotask & { isStuck?: boolean }).isStuck = isStuck;
@@ -102,9 +106,28 @@ export function useHomeState() {
     fetchActiveGoal();
   }, [fetchActiveGoal]);
 
-  const goalProposalState = useGoalProposals(session?.family?.id, profile?.id, () => {
+  const goalProposalState = useGoalProposals(session?.family?.id, profile?.id, (result, title) => {
     fetchActiveGoal();
+    setDialogue({
+      text: result.started
+        ? `¡Hecho! Ya puedes empezar «${title}».`
+        : 'Se lo he enseñado a tu familia. En cuanto lo vean, empezáis.',
+      durationMs: 6000,
+    });
   });
+
+  // Ánimos de la familia: Lumi los entrega al entrar (una sola vez cada uno).
+  useEffect(() => {
+    if (!profile?.id || profile.role !== 'child') return;
+    let cancelled = false;
+    goalsAdapter.takeEncouragements(profile.id).then(res => {
+      if (cancelled || !res.ok || res.data.length === 0) return;
+      const latest = res.data[res.data.length - 1]!;
+      const from = latest.from_name?.trim() || 'Tu familia';
+      queueMicrotask(() => setDialogue({ text: `${from} te manda un mensaje: «${latest.message}»`, durationMs: 9000 }));
+    });
+    return () => { cancelled = true; };
+  }, [profile?.id, profile?.role]);
 
   const rewardRequestState = useRewardRequests(session?.family?.id, profile?.id, () => {
     // Refresh rewards
@@ -156,13 +179,13 @@ export function useHomeState() {
     const alreadySeen = localStorage.getItem(key);
     if (!alreadySeen) {
       const worldWelcomes: Record<string, string> = {
-        lago_calma: `¡Bienvenido al Lago de la Calma! ☯ Aquí podemos respirar hondo y buscar nuestra paz interior juntos.`,
-        valle_habitos: `¡Te presento el Valle de los Hábitos! ♾ Tu constancia diaria hará que los árboles den deliciosas manzanas.`,
-        bosque_autonomia: `¡Exploremos el Bosque de la Autonomía! ↟ Al hacer cosas por ti mismo, encenderás las linternas y hongos mágicos.`,
-        montana_esfuerzo: `¡Llegamos a las Montañas del Esfuerzo! ▲ Cada hito que superes te ayudará a escalar las cumbres más altas.`,
-        reino_social: `¡Este es el Reino de la Vida Social! ♡ Comparte amor y empatía para construir puentes de arcoíris.`,
+        lago_calma: `Este es el Lago de la Calma. ☯ Aquí respiramos despacio y descansamos.`,
+        valle_habitos: `Este es el Valle de los Hábitos. ♾ Cuando haces tus rutinas, los árboles dan manzanas.`,
+        bosque_autonomia: `Este es el Bosque de la Autonomía. ↟ Cuando haces cosas sin ayuda, se encienden las linternas.`,
+        montana_esfuerzo: `Estas son las Montañas del Esfuerzo. ▲ Cada paso que das te lleva un poco más arriba.`,
+        reino_social: `Este es el Reino de la Vida Social. ♡ Cuando cuidas a los demás, aparecen puentes nuevos.`,
       };
-      const welcomeText = worldWelcomes[navigation.selectedWorld.id] || `¡Bienvenido a este nuevo rincón de nuestro mundo!`;
+      const welcomeText = worldWelcomes[navigation.selectedWorld.id] || `Este es un rincón nuevo de tu mundo.`;
       queueMicrotask(() => setDialogue({ text: welcomeText, durationMs: 6000 }));
       localStorage.setItem(key, 'true');
     }
@@ -349,6 +372,8 @@ export function useHomeState() {
     checkRoutinesStatus,
     activeGoals,
     proposedGoals,
+    awaitingGoals,
+    restingGoals,
     activeGoal,
     nextTask,
     fetchActiveGoal,

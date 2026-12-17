@@ -91,7 +91,7 @@ export function ChildFeedbackModal({ isOpen, onClose, childId, childName = 'amig
           <div className="space-y-1 text-center">
             <div className="inline-flex items-center space-x-1 px-3 py-1 bg-bloom-100 dark:bg-stone-800 rounded-full text-bloom-700 dark:text-bloom-300 text-xs font-bold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Buzón Mágico de Mira</span>
+              <span>Buzón de MIRATEA</span>
             </div>
             <h3 id="feedback-modal-title" className="text-lg font-bold text-stone-800 dark:text-stone-100">
               ¿Algo no funciona o tienes una idea?
@@ -112,7 +112,7 @@ export function ChildFeedbackModal({ isOpen, onClose, childId, childName = 'amig
               </div>
               <h4 className="font-bold text-stone-800 dark:text-stone-100">¡Mensaje recibido! 🚀</h4>
               <p className="text-xs text-stone-500 dark:text-stone-400">
-                Gracias por ayudarnos a mejorar. ¡Eres genial!
+                Gracias por contárnoslo. Lo vamos a leer.
               </p>
             </motion.div>
           ) : (
@@ -129,7 +129,7 @@ export function ChildFeedbackModal({ isOpen, onClose, childId, childName = 'amig
                   }`}
                 >
                   <AlertCircle className="w-4 h-4 text-rose-500" />
-                  <span>Algo falló 🐞</span>
+                  <span>Algo no va bien 🐞</span>
                 </button>
 
                 <button
@@ -165,10 +165,10 @@ export function ChildFeedbackModal({ isOpen, onClose, childId, childName = 'amig
                 onChange={(e) => setContent(e.target.value)}
                 placeholder={
                   type === 'bug'
-                    ? 'Cuéntanos qué pasó o qué botón no funcionó bien...'
+                    ? 'Cuéntanos qué ha pasado o qué botón no va…'
                     : type === 'idea'
-                    ? '¿Qué te gustaría ver en Mira o qué idea se te ocurrió?'
-                    : 'Escribe un mensaje para que tus padres o tutores lo revisen...'
+                    ? '¿Qué te gustaría ver en MIRATEA?'
+                    : 'Escribe aquí y tu familia lo leerá…'
                 }
                 rows={4}
                 maxLength={400}
@@ -192,7 +192,7 @@ export function ChildFeedbackModal({ isOpen, onClose, childId, childName = 'amig
                   className="flex-1 rounded-2xl text-xs bg-bloom-600 hover:bg-bloom-700 text-white flex items-center justify-center gap-1.5"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>{sending ? 'Enviando...' : 'Enviar ticket 🚀'}</span>
+                  <span>{sending ? 'Enviando…' : 'Enviar'}</span>
                 </Button>
               </div>
             </form>

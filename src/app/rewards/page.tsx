@@ -28,7 +28,7 @@ export default function ChildRewardsPage() {
           <Gift className="w-12 h-12 text-teal-600 mx-auto" />
           <h1 className="text-xl font-bold text-slate-800">Sección para Niños</h1>
           <p className="text-slate-600 text-sm">
-            Esta pantalla es para que los niños canjeen sus Sparks ✦ por recompensas familiares.
+            Esta pantalla es para que los peques cambien sus Sparks ✦ por premios.
           </p>
           <Link href="/dashboard/rewards">
             <Button className="w-full">Ir a Gestión de Recompensas (Padres)</Button>
@@ -40,7 +40,7 @@ export default function ChildRewardsPage() {
 
   const handleRequest = async (reward: Reward) => {
     if (balance < reward.cost) {
-      setFeedback(`Te faltan ${reward.cost - balance} Sparks ✦ para esta recompensa. Cada aventura te acerca un poquito.`);
+      setFeedback(`Todavía te faltan ${reward.cost - balance} Sparks ✦. Las irás ganando poco a poco.`);
       setTimeout(() => setFeedback(null), 4000);
       return;
     }
@@ -50,10 +50,10 @@ export default function ChildRewardsPage() {
     setRequestingId(null);
 
     if (res.ok) {
-      setFeedback(`¡Petición enviada! Tu familia la verá pronto. 🌟`);
+      setFeedback(`Enviado. Tu familia lo verá pronto.`);
       setTimeout(() => setFeedback(null), 4000);
     } else {
-      setFeedback(`No pudimos enviar la petición. Intenta de nuevo.`);
+      setFeedback(`No se ha podido enviar. Prueba otra vez en un momento.`);
       setTimeout(() => setFeedback(null), 4000);
     }
   };
@@ -68,7 +68,7 @@ export default function ChildRewardsPage() {
             className="inline-flex items-center text-sm text-slate-600 hover:text-slate-900 transition-colors bg-white/80 backdrop-blur px-3 py-1.5 rounded-full border border-slate-200"
           >
             <ArrowLeft className="w-4 h-4 mr-1" />
-            Volver a Inicio
+            Volver al inicio
           </Link>
           <SparkBadge count={balance} size="md" />
         </div>
@@ -78,9 +78,9 @@ export default function ChildRewardsPage() {
           <div className="inline-flex p-3 bg-amber-100 text-amber-700 rounded-full mb-1">
             <Gift className="w-8 h-8" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-800">Cofre de Recompensas</h1>
+          <h1 className="text-2xl font-bold text-slate-800">Premios</h1>
           <p className="text-slate-600 max-w-md mx-auto text-sm">
-            Canjea tus Sparks ✦ por actividades mágicas y momentos especiales con tu familia.
+            Cambia tus Sparks ✦ por planes y momentos con tu familia.
           </p>
         </Card>
 
@@ -96,7 +96,7 @@ export default function ChildRewardsPage() {
         <div className="space-y-3">
           <h2 className="text-lg font-bold text-slate-800 flex items-center">
             <Gift className="w-5 h-5 mr-2 text-teal-600" />
-            Recompensas Disponibles
+            Lo que puedes pedir
           </h2>
 
           {loading ? (
@@ -140,7 +140,7 @@ export default function ChildRewardsPage() {
                           : 'bg-slate-200 text-slate-500 cursor-not-allowed hover:bg-slate-200'
                       }`}
                     >
-                      {isPending ? 'Enviando...' : canAfford ? 'Pedir Recompensa ✨' : `Te faltan ${reward.cost - balance} ✨`}
+                      {isPending ? 'Enviando…' : canAfford ? 'Pedirlo' : `Faltan ${reward.cost - balance} Sparks ✦`}
                     </Button>
                   </Card>
                 );
@@ -154,7 +154,7 @@ export default function ChildRewardsPage() {
           <div className="space-y-3 pt-4">
             <h2 className="text-lg font-bold text-slate-800 flex items-center">
               <Clock className="w-5 h-5 mr-2 text-amber-600" />
-              Tus Peticiones Recientes
+              Lo que has pedido
             </h2>
 
             <div className="space-y-2">

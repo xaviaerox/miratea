@@ -18,28 +18,28 @@ const PHASE_CONFIG: Record<
   { text: string; duration: number; next: BreathPhase; scale: number; color: string }
 > = {
   inhale: {
-    text: 'Inhala suavemente...',
+    text: 'Coge aire despacio…',
     duration: 4,
     next: 'hold1',
     scale: 1.4,
     color: 'from-emerald-400 to-teal-500',
   },
   hold1: {
-    text: 'Sostén la calma...',
+    text: 'Aguanta un poquito…',
     duration: 4,
     next: 'exhale',
     scale: 1.4,
     color: 'from-teal-400 to-cyan-500',
   },
   exhale: {
-    text: 'Exhala despacio...',
+    text: 'Suelta el aire despacio…',
     duration: 4,
     next: 'hold2',
     scale: 1.0,
     color: 'from-indigo-400 to-sky-500',
   },
   hold2: {
-    text: 'Descansa en paz...',
+    text: 'Descansa…',
     duration: 4,
     next: 'inhale',
     scale: 1.0,
@@ -134,7 +134,7 @@ export function CalmCornerModal({ isOpen, onClose, onComplete }: CalmCornerModal
                 toggleMute();
               }}
               className="rounded-full p-2 text-slate-400 hover:bg-slate-800 hover:text-teal-300 transition-colors"
-              aria-label={isMuted ? 'Activar sonido sensorial' : 'Silenciar sonido sensorial'}
+              aria-label={isMuted ? 'Activar el sonido' : 'Quitar el sonido'}
               title={isMuted ? 'Sonido desactivado' : 'Sonido activado'}
             >
               {isMuted ? (
@@ -163,7 +163,7 @@ export function CalmCornerModal({ isOpen, onClose, onComplete }: CalmCornerModal
             </h2>
           </div>
           <p className="text-xs text-slate-400 mb-8">
-            Respiración guiada Box Breathing (4-4-4-4) para autorregulación y paz interior.
+            Respira siguiendo el círculo: coger aire, aguantar, soltar y descansar.
           </p>
 
           {/* Breathing Circle Container */}
@@ -203,7 +203,7 @@ export function CalmCornerModal({ isOpen, onClose, onComplete }: CalmCornerModal
             <h3 className="text-xl font-semibold text-teal-200 mb-1">{current.text}</h3>
             <p className="text-xs text-slate-400">
               {completedCycles > 0
-                ? `¡Has completado ${completedCycles} ${completedCycles === 1 ? 'ciclo' : 'ciclos'} de calma!`
+                ? `Has respirado ${completedCycles} ${completedCycles === 1 ? 'vez' : 'veces'} con calma.`
                 : 'Tómate todo el tiempo que necesites. Estás a salvo.'}
             </p>
           </motion.div>
@@ -216,7 +216,7 @@ export function CalmCornerModal({ isOpen, onClose, onComplete }: CalmCornerModal
             }}
             className="w-full rounded-2xl bg-teal-500/20 py-3.5 px-6 font-semibold text-teal-300 border border-teal-500/30 hover:bg-teal-500/30 transition-all duration-200"
           >
-            Siento más calma, volver al reino 🌸
+            Ya estoy mejor 🌸
           </button>
         </motion.div>
       </div>

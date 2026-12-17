@@ -108,15 +108,15 @@ export function CalmModeModal({ isOpen, onClose, onComplete, companionName = 'Lu
   if (!isOpen) return null;
 
   const phaseInstruction = {
-    inhale: 'Inhala suavemente... 🌸',
-    hold: 'Sostén el aire... 🍃',
-    exhale: 'Exhala despacio... 🌊',
+    inhale: 'Coge aire despacio… 🌸',
+    hold: 'Aguanta un poquito… 🍃',
+    exhale: 'Suelta el aire despacio… 🌊',
   }[phase];
 
   const phaseSubtext = {
-    inhale: 'Llena tus pulmones de aire fresco y tranquilidad.',
-    hold: 'Guarda esa calma dentro de ti unos segundos.',
-    exhale: 'Deja ir cualquier tensión o preocupación.',
+    inhale: 'Nota cómo entra el aire.',
+    hold: 'Solo un momento.',
+    exhale: 'Nota cómo sale el aire.',
   }[phase];
 
   const circleScale = {
@@ -159,7 +159,7 @@ export function CalmModeModal({ isOpen, onClose, onComplete, companionName = 'Lu
                 toggleMute();
               }}
               className="p-2 text-teal-200/70 hover:text-white hover:bg-white/10 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 cursor-pointer"
-              aria-label={isMuted ? 'Activar sonido de respiración' : 'Silenciar sonido de respiración'}
+              aria-label={isMuted ? 'Activar el sonido' : 'Quitar el sonido'}
               title={isMuted ? 'Sonido desactivado' : 'Sonido activado'}
             >
               {isMuted ? (
@@ -215,10 +215,10 @@ export function CalmModeModal({ isOpen, onClose, onComplete, companionName = 'Lu
               exit={{ opacity: 0, y: -5 }}
               className="text-2xl font-bold text-teal-200"
             >
-              {secondsLeft > 0 ? phaseInstruction : '¡Lo has hecho genial! 🌸'}
+              {secondsLeft > 0 ? phaseInstruction : 'Ya está. 🌸'}
             </motion.p>
             <p className="text-xs text-teal-300/80 max-w-xs mx-auto">
-              {secondsLeft > 0 ? phaseSubtext : 'Siente el espacio tranquilo que has creado.'}
+              {secondsLeft > 0 ? phaseSubtext : 'Puedes quedarte aquí todo lo que quieras.'}
             </p>
           </div>
 
@@ -236,7 +236,7 @@ export function CalmModeModal({ isOpen, onClose, onComplete, companionName = 'Lu
             }}
             className="w-full bg-teal-500 hover:bg-teal-400 text-teal-950 font-bold py-3 rounded-2xl transition-all shadow-lg shadow-teal-500/20 focus:ring-2 focus:ring-teal-300 cursor-pointer"
           >
-            {secondsLeft === 0 ? 'Me siento mejor 🌸' : 'Terminar sesión'}
+            {secondsLeft === 0 ? 'Me siento mejor 🌸' : 'Terminar'}
           </Button>
         </motion.div>
       </div>

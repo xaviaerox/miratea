@@ -53,7 +53,7 @@ export default function CompanionOnboardingPage() {
 
     const ok = await createCompanion(name.trim());
     if (!ok) {
-      setError('Algo salió mal. Inténtalo de nuevo.');
+      setError('Algo ha fallado. Prueba otra vez.');
       setLoading(false);
       return;
     }
@@ -83,7 +83,7 @@ export default function CompanionOnboardingPage() {
       {step === 'intro' && (
         <div className="text-center animate-fade-in">
           <p className="font-display text-2xl text-stone-700">
-            Hay alguien aquí...
+            Hay alguien aquí…
           </p>
         </div>
       )}
@@ -93,7 +93,7 @@ export default function CompanionOnboardingPage() {
         <div className="flex flex-col items-center gap-8 animate-bloom">
           <CompanionBlob stage="egg" size="xl" />
           <p className="font-display text-xl text-stone-600 text-center max-w-xs leading-relaxed">
-            Está esperando que le pongas nombre
+            Está esperando su nombre
           </p>
         </div>
       )}
@@ -112,7 +112,7 @@ export default function CompanionOnboardingPage() {
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
-                placeholder="Escribe un nombre..."
+                placeholder="Escribe un nombre…"
                 maxLength={20}
                 autoFocus
                 className="
@@ -159,7 +159,7 @@ export default function CompanionOnboardingPage() {
               Hola, <span className="text-bloom-600">{name}</span>
             </p>
             <p className="text-stone-500 text-sm max-w-xs">
-              Tu companion ha nacido. Creceréis juntos.
+              Ya está aquí. Vais a crecer juntos.
             </p>
           </div>
 

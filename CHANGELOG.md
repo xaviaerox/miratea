@@ -3,6 +3,53 @@
 All notable changes to the **MIRATEA** project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.10.0] - 2026-12-17 (Human Voice Release)
+
+### Changed
+- **Guía de voz** (`docs/GUIA_DE_VOZ.md`): español de España, frases cortas, hechos en vez de adjetivos, neutro en género con el niño, sin jerga y una exclamación como mucho. El Brand Book apunta a ella.
+- **Lumi**: banco de frases reescrito (`DialogueBank.ts`), recuerdos, bienvenidas a cada mundo, respuestas del chat sin IA y mensajes de insignias. Lumi ya no dice frases que crean dependencia ("no me voy nunca", "no hay otro sitio donde prefiera estar") y, ante emociones difíciles, a veces invita a hablar con alguien de casa.
+- **Chat con IA** (Edge Function `companion-chat`, desplegada): nuevas reglas de estilo y de seguridad. Si el niño cuenta que alguien le hace daño o que quiere hacerse daño, Lumi le anima con calma a contárselo a un adulto de confianza.
+- Pantallas del niño (inicio, rutinas, objetivos, cómo estoy, ajustes, premios, armario, rincón de calma, buzón, celebraciones) y panel de padres (premios, familia, plan) con textos más naturales y errores sin mensajes técnicos.
+- Landing y registro: fuera "Premium", "desintegración" y "middleware".
+- **Centro de ayuda** reescrito entero y corregido: describía mundos que no existen ("La Galaxia de Cristal"), "factores desencadenantes" en el registro emocional y exportaciones CSV que no hay. Ahora explica lo que la app hace de verdad.
+- Onboarding, guía de primeros pasos, inicio de sesión, ficha de cada hijo y sección Familia (invitaciones, PIN, plan) con textos más claros. Los errores ya no muestran mensajes técnicos.
+- Modo Demo: la madre se llama "Mamá" en vez de "Parent".
+
+### Fixed
+- El saludo del chat quitaba las tildes de los rasgos de Lumi ("juguetn").
+
+## [1.9.0] - 2026-12-17 (Family Challenges Release)
+
+### Added
+- **Retos en familia**: los padres crean un reto común (por ejemplo, dejar la casa lista para el fin de semana) con el número de aportaciones necesarias, las Sparks ✦ por aportación y un premio al terminar.
+- Cualquier miembro de la familia aporta desde su pantalla con «He aportado algo», con una nota opcional. Los niños los ven encima de sus objetivos; los padres, en la nueva pestaña **Retos** del panel.
+- Al completarse, cada niño de la familia recibe el premio compartido. Se ve el avance común y quién ha aportado, nunca un recuento por persona ni una clasificación.
+- Límites: 5 retos en marcha por familia y 5 aportaciones por persona y reto al día (hora de Madrid).
+- Migración `20261217121913_family_challenges.sql` (ya aplicada en producción): tablas `family_challenges` y `family_challenge_contributions` (solo lectura desde la API), funciones `create_family_challenge`, `archive_family_challenge` y `contribute_to_family_challenge`, y nueva fuente de Sparks `family_challenge`.
+- Centro de ayuda: paso 5 de la sección de objetivos.
+
+### Changed
+- La barra inferior del panel de padres admite seis secciones en móviles pequeños.
+
+## [1.8.0] - 2026-12-17 (Goal Follow-up & Co-creation Release)
+
+### Added
+- **Seguimiento de objetivos**: si un objetivo lleva 3 días sin avanzar, Lumi pregunta al niño cómo lo ve (lo hago hoy, me cuesta, quiero ayuda, mejor otro momento). Si le cuesta, le propone partir el paso en trocitos.
+- **Cuánto queda**: el niño ve siempre los pasos y las Sparks ✦ que le faltan.
+- **Ánimos de la familia**: los padres pueden mandar un mensaje corto que Lumi entrega al niño la próxima vez que entre.
+- **Objetivos creados por el niño**: con ideas de Lumi o plantillas. Empiezan solos si suman pocas Sparks ✦ (límite que eligen los padres, 15 por defecto); si no, llegan como propuesta.
+- **Propuestas de los padres**: opción «Que lo vea antes de empezar»; el niño acepta, cambia algo o dice «ahora no».
+- Panel de objetivos para padres reorganizado: necesitan un empujón, propuestas, en marcha, en pausa y conseguidos.
+- Migración `20261217120220_goal_followup.sql` (ya aplicada en producción).
+
+### Security
+- Un niño ya no puede subir las Sparks ✦ de sus propios pasos, añadir pasos a objetivos aprobados ni completar pasos de propuestas sin aprobar (trigger `guard_child_goal_writes`).
+
+### Changed
+- La detección de objetivos atascados usa el último paso completado en lugar de `updated_at`.
+- Textos de objetivos más cercanos («Paso» en lugar de «Capítulo», «Ya lo he hecho ✓»); sección 6 del centro de ayuda reescrita.
+- Se elimina un `GoalProposalModal` que se renderizaba dos veces en la pantalla de inicio.
+
 ## [1.7.0] - 2026-12-08 (Security Hardening & Parent PIN Release)
 
 ### Security

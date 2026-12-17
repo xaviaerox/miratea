@@ -10,13 +10,15 @@ import { Button } from '@/components/ui/Button';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { SparkBadge } from '@/components/ui/SparkBadge';
 import { cn } from '@/lib/utils';
+import { GoalCheckinCard, ParentProposalCard, RestingGoalCard, WaitingProposalCard } from '@/components/goals/GoalFollowUpCards';
+import { childProgressSentence, isAwaitingChild, isChildProposal, isResting, needsChildCheckin } from '@/lib/goals/goalFollowUp';
 import type { GoalWithMicrotasks, GoalMicrotask } from '@/types';
 
 import { useRouter } from 'next/navigation';
 
 const goalsAdapter = getGoalsAdapter();
 
-const EFFORT_LABELS: Record<string, string> = { easy: 'fácil', medium: 'normal', stretch: 'esfuerzo' };
+const EFFORT_LABELS: Record<string, string> = { easy: 'fácil', medium: 'normal', stretch: 'un poco más difícil' };
 
 export default function GoalsPage() {
   const router = useRouter();
@@ -26,6 +28,8 @@ export default function GoalsPage() {
   const [selectedGoal, setSelectedGoal] = useState<GoalWithMicrotasks | null>(null);
   const [completing, setCompleting] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [allGoals, setAllGoals] = useState<GoalWithMicrotasks[]>([]);
+  const [lumiNote, setLumiNote] = useState('');
 
   const hasCompletedToday = selectedGoal?.one_per_day && selectedGoal.microtasks.some(t => {
     if (t.status !== 'complete' || !t.completed_at) return false;
@@ -42,15 +46,20 @@ export default function GoalsPage() {
 
   useEffect(() => {
     if (!profile?.id) return;
-    goalsAdapter.getGoals(profile.id).then(result => {
-      if (result.ok) {
-        setGoals(result.data);
-        const selected = result.data.find(g => g.status === 'active') ?? result.data[0];
-        if (selected) setSelectedGoal(selected);
-      }
-      setLoading(false);
-    });
+    refresh().then(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id]);
+
+  async function refresh(keepId?: string) {
+    if (!profile?.id) return;
+    const result = await goalsAdapter.getGoals(profile.id);
+    if (!result.ok) return;
+    setAllGoals(result.data);
+    const workable = result.data.filter(g => g.status === 'active' || g.status === 'completed');
+    setGoals(workable);
+    const selected = workable.find(g => g.id === (keepId ?? selectedGoal?.id)) ?? workable.find(g => g.status === 'active') ?? workable[0] ?? null;
+    setSelectedGoal(selected);
+  }
 
   async function handleCompleteTask(task: GoalMicrotask) {
     if (!profile?.id || completing) return;
@@ -58,16 +67,10 @@ export default function GoalsPage() {
 
     const result = await goalsAdapter.completeMicrotask(task.id, profile.id);
     if (result.ok) {
-      // Refresh goal
-      const refreshed = await goalsAdapter.getGoals(profile.id);
-      if (refreshed.ok) {
-        setGoals(refreshed.data);
-        const updated = refreshed.data.find(g => g.id === selectedGoal?.id);
-        if (updated) setSelectedGoal(updated);
-      }
+      await refresh(selectedGoal?.id);
       await interact('goal_step_complete', { goal_id: selectedGoal?.id, microtask_id: task.id });
     } else {
-      alert(result.error.message || 'No se pudo completar el hito.');
+      alert(result.error.message || 'No se ha podido marcar. Prueba otra vez en un momento.');
     }
     setCompleting(null);
   }
@@ -77,15 +80,7 @@ export default function GoalsPage() {
     setCompleting(task.id);
 
     const result = await goalsAdapter.uncompleteMicrotask(task.id);
-    if (result.ok) {
-      // Refresh goal
-      const refreshed = await goalsAdapter.getGoals(profile.id);
-      if (refreshed.ok) {
-        setGoals(refreshed.data);
-        const updated = refreshed.data.find(g => g.id === selectedGoal?.id);
-        if (updated) setSelectedGoal(updated);
-      }
-    }
+    if (result.ok) await refresh(selectedGoal?.id);
     setCompleting(null);
   }
 
@@ -97,15 +92,38 @@ export default function GoalsPage() {
 
   if (!session) return null;
 
+  const awaiting = allGoals.filter(isAwaitingChild);
+  const waiting = allGoals.filter(isChildProposal);
+  const resting = allGoals.filter(isResting);
+  const sideCards = (
+    <>
+      {lumiNote && (
+        <p className="text-xs text-lavender-800 bg-lavender-50 border border-lavender-200 rounded-2xl px-3 py-2">{lumiNote}</p>
+      )}
+      {awaiting.map(g => (
+        <ParentProposalCard
+          key={g.id}
+          goal={g}
+          onAccepted={() => refresh(g.id)}
+          onChange={() => router.push('/home')}
+          onDeclined={() => refresh()}
+        />
+      ))}
+      {waiting.map(g => <WaitingProposalCard key={g.id} goal={g} />)}
+      {resting.map(g => <RestingGoalCard key={g.id} goal={g} onResumed={() => refresh(g.id)} />)}
+    </>
+  );
+
   if (goals.length === 0) return (
-    <div className="flex flex-col items-center justify-center min-h-dvh px-6 text-center gap-4">
-      <p className="font-display text-2xl text-stone-700">Aún no tienes aventuras activas</p>
-      <p className="text-stone-400 text-sm">¡Proponle una nueva meta a tu familia y desintégrala con IA!</p>
+    <div className="flex flex-col items-center justify-center min-h-dvh px-6 text-center gap-4 max-w-lg mx-auto w-full">
+      {sideCards}
+      <p className="font-display text-2xl text-stone-700">Ahora mismo no tienes nada en marcha</p>
+      <p className="text-stone-400 text-sm">¿Hay algo que te apetezca conseguir? Lo partimos en pasos pequeños.</p>
       <Button
         onClick={() => router.push('/home')}
         className="bg-amber-500 text-slate-950 font-bold hover:bg-amber-400"
       >
-        💡 Proponer mi primera aventura
+        Empezar algo nuevo
       </Button>
     </div>
   );
@@ -113,17 +131,18 @@ export default function GoalsPage() {
   return (
     <div className="flex flex-col min-h-dvh">
       <header className="px-5 pt-8 pb-4 flex items-center justify-between">
-        <h1 className="font-display text-2xl text-stone-800">Mi objetivo</h1>
+        <h1 className="font-display text-2xl text-stone-800">Mis objetivos</h1>
         <Button
           onClick={() => router.push('/home')}
           size="sm"
           className="bg-amber-500/10 text-amber-900 border border-amber-200 text-xs"
         >
-          💡 Sugerir Objetivo
+          Algo nuevo
         </Button>
       </header>
 
       <main className="flex-1 px-4 pb-8 flex flex-col gap-4 max-w-lg mx-auto w-full">
+        {sideCards}
 
         {/* Goal selector if multiple */}
         {goals.length > 1 && (
@@ -151,19 +170,27 @@ export default function GoalsPage() {
             <Card variant="warm">
               <h2 className="font-display text-lg text-stone-800">{selectedGoal.title}</h2>
               {selectedGoal.why && (
-                <p className="text-sm text-stone-500 mt-1 italic">"{selectedGoal.why}"</p>
+                <p className="text-sm text-stone-500 mt-1">{selectedGoal.why}</p>
               )}
               <div className="mt-4">
                 <ProgressBar value={selectedGoal.progress} color="lavender" />
-                <p className="text-xs text-stone-400 mt-1 text-right">
-                  {selectedGoal.microtasks.filter(t => t.status === 'complete').length} de {selectedGoal.microtasks.length} pasos
-                </p>
+                <p className="text-xs text-stone-500 mt-1">{childProgressSentence(selectedGoal)}</p>
               </div>
             </Card>
 
+            {needsChildCheckin(selectedGoal) && (
+              <GoalCheckinCard
+                goal={selectedGoal}
+                onDone={(text) => {
+                  setLumiNote(text);
+                  refresh(selectedGoal.id);
+                }}
+              />
+            )}
+
             {hasCompletedToday && (
               <div className="bg-amber-50 border border-amber-200 rounded-3xl p-4 text-center text-sm text-amber-800 font-medium">
-                🌟 ¡Gran trabajo hoy! Ya completaste el paso de hoy para este objetivo. Mañana podrás dar el siguiente.
+                🌟 Por hoy ya está. Mañana sigues con el siguiente paso.
               </div>
             )}
 
@@ -219,7 +246,7 @@ export default function GoalsPage() {
                       <SparkBadge count={task.spark_value} size="sm" />
                     </div>
 
-                    {isNext && !hasCompletedToday && (
+                    {isNext && !hasCompletedToday && selectedGoal.status === 'active' && (
                       <Button
                         size="md"
                         onClick={() => handleCompleteTask(task)}
@@ -249,8 +276,7 @@ export default function GoalsPage() {
 
             {selectedGoal.status === 'completed' && (
               <Card className="text-center py-6 animate-bloom">
-                <p className="font-display text-xl text-moss-700">¡Lo conseguiste! ✦</p>
-                <p className="text-stone-500 text-sm mt-1">Objetivo completado</p>
+                <p className="font-display text-xl text-moss-700">¡Lo has conseguido! ✦</p>
               </Card>
             )}
           </div>

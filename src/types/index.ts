@@ -245,6 +245,20 @@ export interface RoutineWithSteps extends Routine {
 export type GoalStatus = 'active' | 'completed' | 'paused' | 'archived';
 export type EffortLevel = 'easy' | 'medium' | 'stretch';
 export type MicrotaskStatus = 'pending' | 'in_progress' | 'complete';
+/** Quién creó el objetivo y cómo. */
+export type GoalOrigin = 'parent' | 'together' | 'child_solo' | 'parent_proposal';
+/** Por qué está en pausa: propuesta del niño, propuesta de los padres o descanso. Nunca un fracaso. */
+export type GoalPauseReason = 'proposal' | 'awaiting_child' | 'child_rest' | 'parent_pause';
+/** Respuesta del niño cuando un objetivo lleva días sin avanzar. */
+export type GoalCheckinAnswer = 'today' | 'hard' | 'help' | 'later';
+
+export interface GoalEncouragement {
+  id: string;
+  goal_id?: string | null;
+  message: string;
+  from_name?: string | null;
+  created_at: string;
+}
 
 export interface Goal {
   id: string;
@@ -263,6 +277,12 @@ export interface Goal {
   created_by: string;
   created_at: string;
   updated_at: string;
+  /** Último paso completado (o inicio/reanudación). Base del seguimiento. */
+  last_progress_at?: string;
+  origin?: GoalOrigin;
+  paused_reason?: GoalPauseReason | null;
+  child_checkin?: GoalCheckinAnswer | null;
+  child_checkin_at?: string | null;
 }
 
 export interface GoalMicrotask {
@@ -329,6 +349,50 @@ export interface EmotionalWeeklySummary {
 }
 
 // ─────────────────────────────────────────
+// RETOS EN FAMILIA (v1.9.0)
+// ─────────────────────────────────────────
+
+export type FamilyChallengeStatus = 'active' | 'completed' | 'archived';
+
+export interface FamilyChallenge {
+  id: string;
+  family_id: string;
+  title: string;
+  description?: string | null;
+  emoji: string;
+  /** Aportaciones necesarias entre toda la familia. */
+  target_count: number;
+  /** Sparks ✦ que gana un niño cada vez que aporta (0–5). */
+  contribution_sparks: number;
+  /** Sparks ✦ que recibe cada niño de la familia al conseguir el reto (0–30). */
+  bonus_sparks: number;
+  status: FamilyChallengeStatus;
+  created_by?: string | null;
+  created_at: string;
+  completed_at?: string | null;
+}
+
+export interface FamilyChallengeContribution {
+  id: string;
+  challenge_id: string;
+  family_id: string;
+  profile_id?: string | null;
+  note?: string | null;
+  created_at: string;
+}
+
+export interface FamilyChallengeWithProgress extends FamilyChallenge {
+  contributions: FamilyChallengeContribution[];
+}
+
+export interface ContributeResult {
+  count: number;
+  target: number;
+  completed: boolean;
+  sparks_earned: number;
+}
+
+// ─────────────────────────────────────────
 // SPARKS
 // ─────────────────────────────────────────
 
@@ -338,7 +402,10 @@ export type SparkSourceType =
   | 'goal_complete'
   | 'emotional_checkin'
   | 'parent_bonus'
-  | 'redemption';
+  | 'redemption'
+  | 'customization_purchase'
+  | 'seasonal_gift'
+  | 'family_challenge';
 
 export interface SparkLedgerEntry {
   id: string;

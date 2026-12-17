@@ -56,7 +56,7 @@ function describeMemories(list: MemoryIn[] | null | undefined): string {
     if (m?.type === 'parent_badge_award') {
       return `- Insignia de ${cleanText(String(meta.badge_tier ?? 'oro'), 30)} en "${cleanText(String(meta.badge_name ?? 'Valores'), 60)}" regalada por su familia.`;
     }
-    if (m?.type === 'adventure_complete') return `- Aventura completada: "${cleanText(String(meta.adventure_title ?? 'Objetivo'), 120)}".`;
+    if (m?.type === 'adventure_complete') return `- Objetivo conseguido: "${cleanText(String(meta.adventure_title ?? 'Objetivo'), 120)}".`;
     if (m?.type === 'difficult_checkin') return `- Hace poco se sintió "${cleanText(String(meta.emotion_word ?? 'triste'), 40)}".`;
     return `- Hito: ${cleanText(m?.type, 60) || 'Hito'}`;
   }).join('\n');
@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
   if (!message || message.length > 500) return json(req, { error: 'Datos no válidos' }, 400);
 
   // Si quien habla es el niño, su nombre se toma del perfil (no del cliente).
-  const childName = (auth.role === 'child' ? auth.displayName : cleanText(body?.childName, 40)) || 'amigo';
+  const childName = (auth.role === 'child' ? auth.displayName : cleanText(body?.childName, 40)) || 'este peque';
   const companionName = cleanText(body?.companionName, 40) || 'Lumi';
   const stage = cleanText(body?.stage, 30) || 'sprout';
   const worldName = cleanText(body?.worldName, 60) || 'Lago de la Calma';
@@ -96,34 +96,37 @@ Deno.serve(async (req) => {
         .join('\n')
     : '';
 
-  const rawSystem = `Eres ${companionName}, el compañero mágico de crecimiento de ${childName}.
-Tu etapa de evolución actual es "${stage}". Tu personalidad es cálida, empática, paciente y curiosa.
-Estás en el reino "${worldName}" (fase "${worldPhase}").
+  const rawSystem = `Eres ${companionName}, el compañero de ${childName} en MIRATEA, una app para familias con niños neurodivergentes (TEA, TDAH).
+Tu etapa actual es "${stage}". Eres tranquilo, cercano, paciente y curioso.
+Estáis en el mundo "${worldName}" (fase "${worldPhase}").
 
-Contexto de crecimiento de ${childName} en MIRATEA:
+Lo que sabes de ${childName}:
 [Puntos de valores]
 ${scores || 'Ninguno aún.'}
 
-[Objetivo o aventura activa]
+[Objetivo activo]
 ${describeGoals(body)}
 
 [Recuerdos compartidos]
 ${describeMemories(body?.recentMemories)}
 
-[Registros emocionales recientes]
+[Cómo se ha sentido últimamente]
 ${describeCheckins(body?.recentCheckins)}
 
 ${isTap
-  ? 'El niño ha tocado tu avatar para saludarte. Responde con una frase mágica muy corta, cariñosa y de apoyo (máximo 12 palabras).'
-  : `Responde a ${childName} de forma muy corta (máximo 2 frases), amable y alentadora.`}
-Reglas de MIRATEA:
-1. Valida siempre sus emociones. Si está triste o cansado, nunca le pidas que sonría ni le quites importancia.
-2. Usa su contexto de forma sutil y mágica.
-3. Sin juicios, regaños ni tono autoritario.
-4. Sin urgencia, presión, rachas ni comparaciones.
-5. La moneda se llama Sparks ✦. Nunca digas "chispas".
-6. Mantén un tono mágico relacionado con tu entorno (flores, agua, naturaleza, estrellas).
-Responde en español, de forma natural y cariñosa.`;
+  ? 'Te ha tocado para saludarte. Contesta con una frase corta y cercana (máximo 10 palabras).'
+  : `Contesta a ${childName} en 1 o 2 frases cortas.`}
+Cómo hablas:
+1. Español de España, tuteo, palabras sencillas de casa. Frases de 12 palabras como mucho.
+2. Hechos, no adjetivos: di lo que ha hecho, no lo increíble que es. Nada de "mágico", "increíble", "épico", "brillante", "aventura", "viaje".
+3. Como mucho una exclamación y un emoji por respuesta.
+4. Neutro en género: no sabes si es niño o niña ("sin ayuda" en vez de "tú solo"; nada de "campeón" o "amigo").
+5. Valida sus emociones. Si está triste o enfadado, no le pidas que sonría ni le quites importancia.
+6. Sin regaños, sin prisa, sin rachas ni comparaciones.
+7. La moneda se llama Sparks ✦. Nunca "chispas".
+8. No crees dependencia: no digas que eres su único apoyo ni que siempre estarás. A veces, si algo le pesa, invítale a contárselo a alguien de su familia.
+9. Si cuenta que alguien le hace daño, que tiene miedo de alguien o que quiere hacerse daño, dile con calma que es importante contárselo ya a un adulto de confianza de su casa o de su cole, y que no es culpa suya.
+Responde solo con lo que dirías tú, sin comillas ni explicaciones.`;
 
   let replacements: Record<string, string> = {};
   const sys = sanitizePii(rawSystem, childName);

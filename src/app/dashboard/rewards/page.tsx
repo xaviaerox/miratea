@@ -37,7 +37,7 @@ export default function RewardsDashboardPage() {
 
   const [pinModalOpen, setPinModalOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
-  const [pinActionTitle, setPinActionTitle] = useState('Confirmación Parental Requerida');
+  const [pinActionTitle, setPinActionTitle] = useState('Confirma con tu PIN');
 
   const triggerProtectedAction = (title: string, action: () => void) => {
     setPinActionTitle(title);
@@ -112,7 +112,7 @@ export default function RewardsDashboardPage() {
     const childBalance = childBalances[selectedRequest.child_id] ?? 0;
     if (deductSparks && childBalance < approvalCost) {
       alert(
-        `El niño no tiene suficientes Sparks para cobrar este premio ahora. Tiene ${childBalance} de ${approvalCost} Sparks necesarias.`
+        `Todavía no tiene Sparks ✦ suficientes: tiene ${childBalance} de ${approvalCost}.`
       );
       return;
     }
@@ -163,7 +163,7 @@ export default function RewardsDashboardPage() {
           });
 
           if (error) {
-            alert('Error al cobrar las Sparks: ' + error.message);
+            alert('No se han podido descontar las Sparks ✦. Prueba otra vez en un momento.');
             setSubmittingAction(false);
             return;
           }
@@ -181,34 +181,34 @@ export default function RewardsDashboardPage() {
         setRequests(prev => prev.filter(r => r.id !== selectedRequest.id));
         setSelectedRequest(null);
       } else {
-        alert('Error al actualizar la propuesta: ' + res.error.message);
+        alert('No se ha podido guardar. Prueba otra vez en un momento.');
       }
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      alert('Error inesperado: ' + message);
+      console.error('[rewards] approve failed', err);
+      alert('Algo ha fallado. Prueba otra vez en un momento.');
     } finally {
       setSubmittingAction(false);
     }
   }
 
   function handleRejectRequest(id: string) {
-    triggerProtectedAction('Rechazar Propuesta de Premio', async () => {
+    triggerProtectedAction('Rechazar la petición', async () => {
       const res = await rewardsAdapter.deleteRewardRequest(id);
       if (res.ok) {
         setRequests(prev => prev.filter(r => r.id !== id));
       } else {
-        alert('Error al rechazar: ' + res.error.message);
+        alert('No se ha podido rechazar. Prueba otra vez en un momento.');
       }
     });
   }
 
   function handleDelete(id: string) {
-    triggerProtectedAction('Eliminar Recompensa', async () => {
+    triggerProtectedAction('Eliminar el premio', async () => {
       const res = await rewardsAdapter.deleteReward(id);
       if (res.ok) {
         setRewards(prev => prev.filter(r => r.id !== id));
       } else {
-        alert('Error al eliminar: ' + res.error.message);
+        alert('No se ha podido eliminar. Prueba otra vez en un momento.');
       }
     });
   }
@@ -237,10 +237,10 @@ export default function RewardsDashboardPage() {
         <div>
           <h1 className="font-display text-2xl text-stone-800 font-semibold flex items-center gap-2">
             <Gift className="w-6 h-6 text-amber-500" />
-            Catálogo de Premios
+            Premios
           </h1>
           <p className="text-xs text-stone-400 mt-1">
-            Revisa las sugerencias de tus hijos y asigna el valor en Sparks ✦ para cada recompensa.
+            Los premios que se pueden pedir con Sparks ✦ y lo que piden vuestros hijos.
           </p>
         </div>
         <Link href="/dashboard/rewards/new">
@@ -258,7 +258,7 @@ export default function RewardsDashboardPage() {
               <Sparkles className="w-4 h-4 text-amber-500" /> Propuestas de los niños ({requests.length})
             </h3>
             <span className="text-[10px] bg-amber-200/80 text-amber-900 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
-              Pendientes de Aprobar
+              Peticiones por revisar
             </span>
           </div>
 
@@ -295,7 +295,7 @@ export default function RewardsDashboardPage() {
                       onClick={() => handleOpenApprovalModal(req)}
                       className="bg-amber-500 hover:bg-amber-600 font-bold text-white shadow-soft text-xs"
                     >
-                      Aprobar y Asignar
+                      Aprobar
                     </Button>
                     <button
                       onClick={() => handleRejectRequest(req.id)}
@@ -322,11 +322,11 @@ export default function RewardsDashboardPage() {
       {!loading && rewards.length === 0 && (
         <Card variant="warm" className="text-center py-10 flex flex-col items-center gap-4">
           <p className="text-stone-500 max-w-sm text-sm">
-            Aún no hay recompensas en el catálogo de tu familia.
+            Todavía no hay premios.
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Link href="/dashboard/rewards/new">
-              <Button variant="primary" size="md">Crear recompensa</Button>
+              <Button variant="primary" size="md">Crear premio</Button>
             </Link>
             <Button
               variant="calm"
@@ -334,7 +334,7 @@ export default function RewardsDashboardPage() {
               onClick={handleLoadSuggestions}
               loading={seeding}
             >
-              Cargar sugerencias ✧
+              Usar unas ideas ✧
             </Button>
           </div>
         </Card>
@@ -393,7 +393,7 @@ export default function RewardsDashboardPage() {
                 <span className="text-2xl">{selectedRequest.emoji}</span>
                 <div>
                   <h3 className="font-display font-bold text-stone-800 text-lg">
-                    Aprobar Sugerencia
+                    Aprobar petición
                   </h3>
                   <p className="text-xs text-stone-500">
                     Propuesto por {selectedRequest.child?.display_name || 'Hijo'}
@@ -411,7 +411,7 @@ export default function RewardsDashboardPage() {
             <div className="space-y-4">
               <div>
                 <label className="text-xs font-bold text-stone-600 uppercase tracking-wider block mb-1.5">
-                  Nombre del Premio
+                  Nombre del premio
                 </label>
                 <input
                   type="text"
@@ -451,7 +451,7 @@ export default function RewardsDashboardPage() {
                   </div>
                 </div>
                 <p className="text-[11px] text-stone-400 mt-1">
-                  Tú decides el coste exacto en Sparks. El niño canjeará el premio cuando alcance esta cantidad.
+                  Vosotros decidís cuántas Sparks ✦ cuesta. Podrá canjearlo cuando las tenga.
                 </p>
               </div>
 
@@ -463,7 +463,7 @@ export default function RewardsDashboardPage() {
                     onChange={e => setAddToCatalog(e.target.checked)}
                     className="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 border-stone-300"
                   />
-                  <span>Guardar en el catálogo permanente de la familia</span>
+                  <span>Dejarlo como premio para otras veces</span>
                 </label>
 
                 <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-stone-700">
@@ -491,7 +491,7 @@ export default function RewardsDashboardPage() {
                 variant="primary"
                 size="md"
                 onClick={() => {
-                  triggerProtectedAction('Aprobar Recompensa', handleConfirmApproval);
+                  triggerProtectedAction('Aprobar el premio', handleConfirmApproval);
                 }}
                 loading={submittingAction}
                 className="flex-1 bg-amber-500 hover:bg-amber-600 font-bold text-white shadow-soft"

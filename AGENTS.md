@@ -6,6 +6,7 @@ This version of Next.js has breaking changes — APIs, conventions, and file str
 ## Directrices Inmutables de MIRATEA (Solutech)
 1. **SSOT Rule (`PROJECT_CONTEXT.md`)**: `PROJECT_CONTEXT.md` en la raíz es la Fuente Única de Verdad (Single Source of Truth) y DEBE actualizarse tras cualquier cambio o refactorización antes de dar por terminada cualquier tarea.
 2. **Denominación de Moneda**: Se llama SIEMPRE **Sparks** (o **Sparks ✦**). NUNCA usar "chispas".
+2b. **Voz y textos**: todo texto nuevo sigue `docs/GUIA_DE_VOZ.md`.
 3. **Flujo de Premios**: Los niños proponen con o sin estimación opcional. Los padres aprueban y asignan/editan la cantidad exacta de Sparks en un modal de 1-clic sin borrar ni recrear el premio.
 4. **Metas y Aventuras**: Modales sensoriales cálidos (`#FAF9F7`) con selector dinámico de pasos (`2..6`), botón `+ Añadir otro paso` dinámico y desintegrador de IA con Lumi.
 5. **Ajustes Centralizados**: La Fuente de Lectura Adaptada (OpenDyslexic) y la opción "Menos Efectos y Animaciones" residen de forma unificada en la Pestaña de Ajustes (`Tab 5 / profile`). La barra superior del header se mantiene limpia sin botones redundantes.

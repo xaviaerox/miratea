@@ -26,7 +26,7 @@ function SignupForm() {
     e.preventDefault();
     if (step === 'account') {
       if (!consentGiven) {
-        setError('Debe confirmar su mayoría de edad y tutela legal para continuar.');
+        setError('Para seguir, confirma que eres mayor de edad y tienes la tutela legal.');
         return;
       }
       setStep('family');
@@ -34,7 +34,7 @@ function SignupForm() {
     }
 
     if (!consentGiven) {
-      setError('Debe confirmar su mayoría de edad y tutela legal para registrar la cuenta.');
+      setError('Para crear la cuenta, confirma que eres mayor de edad y tienes la tutela legal.');
       return;
     }
 
@@ -76,7 +76,7 @@ function SignupForm() {
           <div>
             <p className="font-bold text-teal-900">Plaza Early Access Activada</p>
             <p className="text-stone-600 mt-0.5 leading-snug">
-              Al completar el registro, tu familia disfrutará de todo el contenido Premium de MIRATEA de forma 100% gratuita y vitalicia.
+              Al registraros, tendréis todo MIRATEA gratis y para siempre.
             </p>
           </div>
         </div>

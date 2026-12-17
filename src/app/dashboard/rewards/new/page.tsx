@@ -35,7 +35,7 @@ function NewRewardForm() {
     e.preventDefault();
     if (!family?.id) return;
     if (!title.trim()) {
-      setError('Por favor, introduce un título.');
+      setError('Ponle un nombre.');
       return;
     }
     if (cost < 0) {
@@ -64,7 +64,7 @@ function NewRewardForm() {
         router.push('/dashboard/rewards');
       } else {
         setLoading(false);
-        setError('Error al crear: ' + res.error.message);
+        setError('No se ha podido crear. Prueba otra vez en un momento.');
       }
     });
     setPinModalOpen(true);
@@ -76,7 +76,7 @@ function NewRewardForm() {
         {paramRequestId && (
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-800 flex items-center gap-2">
             <span className="text-base">✨</span>
-            <span>Estás aprobando la sugerencia de tu hijo. Elige la cantidad de Sparks ✦ que consideres justa.</span>
+            <span>Estás aprobando lo que ha pedido. Elegid cuántas Sparks ✦ os parece justo.</span>
           </div>
         )}
 
@@ -99,7 +99,7 @@ function NewRewardForm() {
 
         <div className="flex flex-col gap-2">
           <label className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-            Tiempo de espera (Cooldown)
+            Tiempo entre un canje y otro
           </label>
           <div className="flex gap-2">
             <input
@@ -119,7 +119,7 @@ function NewRewardForm() {
             </select>
           </div>
           <p className="text-[10px] text-stone-400">
-            Evita que el niño canjee este premio repetidamente hasta que transcurra este tiempo. Usa 0 para sin límite.
+            Para que no se pida el mismo premio muchas veces seguidas. 0 = sin espera.
           </p>
         </div>
 
@@ -141,7 +141,7 @@ function NewRewardForm() {
           loading={loading}
           className="w-full mt-2"
         >
-          Guardar Recompensa
+          Guardar premio
         </Button>
       </form>
 

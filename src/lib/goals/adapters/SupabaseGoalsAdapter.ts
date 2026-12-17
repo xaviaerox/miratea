@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { IGoalsAdapter, CreateGoalParams } from './IGoalsAdapter';
-import type { Goal, GoalMicrotask, GoalWithMicrotasks, Result } from '@/types';
+import type { IGoalsAdapter, CreateGoalParams, CreateChildGoalParams, CreateChildGoalResult } from './IGoalsAdapter';
+import type { Goal, GoalCheckinAnswer, GoalEncouragement, GoalMicrotask, GoalWithMicrotasks, Result } from '@/types';
+import { DEFAULT_CHILD_GOAL_SPARK_LIMIT } from '@/lib/goals/goalFollowUp';
 import { computeGoalProgress } from '@/lib/goals/MicrotaskEngine';
 import type { ParsedMicrotask } from '@/lib/goals/MicrotaskEngine';
 
@@ -62,6 +63,8 @@ export class SupabaseGoalsAdapter implements IGoalsAdapter {
         co_created:  goalData.co_created ?? true,
         one_per_day: goalData.one_per_day ?? true,
         created_by:  creatorId,
+        ...(goalData.origin ? { origin: goalData.origin } : {}),
+        ...(goalData.paused_reason !== undefined ? { paused_reason: goalData.paused_reason } : {}),
       })
       .select()
       .single();
@@ -97,7 +100,7 @@ export class SupabaseGoalsAdapter implements IGoalsAdapter {
 
   async updateGoal(
     goalId: string,
-    updates: Partial<Pick<Goal, 'title' | 'description' | 'why' | 'status' | 'target_date' | 'visibility' | 'co_created' | 'child_id' | 'one_per_day'>>,
+    updates: Partial<Pick<Goal, 'title' | 'description' | 'why' | 'status' | 'target_date' | 'visibility' | 'co_created' | 'child_id' | 'one_per_day' | 'paused_reason'>>,
     microtasks?: Omit<GoalMicrotask, 'id' | 'goal_id'>[]
   ): Promise<Result<GoalWithMicrotasks>> {
     const { data: goal, error } = await this.client
@@ -230,5 +233,73 @@ export class SupabaseGoalsAdapter implements IGoalsAdapter {
 
     if (error) return { ok: false, error: { code: 'insert_failed', message: error.message } };
     return { ok: true, data: (data ?? []).sort((a, b) => a.position - b.position) };
+  }
+
+  // ── Seguimiento y creación compartida (v1.8.0) ──────────────────
+
+  private fail<T>(code: string, message: string): Result<T> {
+    return { ok: false, error: { code, message } };
+  }
+
+  async createChildGoal(params: CreateChildGoalParams): Promise<Result<CreateChildGoalResult>> {
+    const { data, error } = await this.client.rpc('create_child_goal', {
+      p_title: params.title,
+      p_why: params.why ?? null,
+      p_steps: params.steps,
+      p_revise_goal_id: params.revise_goal_id ?? null,
+    });
+    if (error || !data) return this.fail('create_failed', error?.message ?? 'No se pudo crear el objetivo');
+    return { ok: true, data: data as CreateChildGoalResult };
+  }
+
+  async childCheckin(goalId: string, answer: GoalCheckinAnswer): Promise<Result<void>> {
+    const { error } = await this.client.rpc('goal_child_checkin', { p_goal_id: goalId, p_answer: answer });
+    return error ? this.fail('checkin_failed', error.message) : { ok: true, data: undefined };
+  }
+
+  async setGoalPaused(goalId: string, paused: boolean): Promise<Result<void>> {
+    const { error } = await this.client.rpc('set_goal_paused', { p_goal_id: goalId, p_paused: paused });
+    return error ? this.fail('pause_failed', error.message) : { ok: true, data: undefined };
+  }
+
+  async splitMicrotask(microtaskId: string, titles: string[]): Promise<Result<void>> {
+    const { error } = await this.client.rpc('split_goal_step', { p_microtask_id: microtaskId, p_titles: titles });
+    return error ? this.fail('split_failed', error.message) : { ok: true, data: undefined };
+  }
+
+  async respondToParentProposal(goalId: string, accept: boolean): Promise<Result<void>> {
+    const { error } = await this.client.rpc('respond_goal_proposal', { p_goal_id: goalId, p_accept: accept });
+    return error ? this.fail('respond_failed', error.message) : { ok: true, data: undefined };
+  }
+
+  async sendEncouragement(params: { family_id: string; child_id: string; goal_id?: string; from_id: string; message: string }): Promise<Result<void>> {
+    const { error } = await this.client.from('goal_encouragements').insert({
+      family_id: params.family_id,
+      child_id: params.child_id,
+      goal_id: params.goal_id ?? null,
+      from_profile: params.from_id,
+      message: params.message.trim().slice(0, 200),
+    });
+    return error ? this.fail('encouragement_failed', error.message) : { ok: true, data: undefined };
+  }
+
+  async takeEncouragements(): Promise<Result<GoalEncouragement[]>> {
+    const { data, error } = await this.client.rpc('take_goal_encouragements');
+    if (error) return this.fail('encouragements_failed', error.message);
+    return { ok: true, data: (data ?? []) as GoalEncouragement[] };
+  }
+
+  async getChildGoalSparkLimit(familyId: string): Promise<number> {
+    const { data, error } = await this.client.rpc('child_goal_spark_limit', { p_family_id: familyId });
+    return error || typeof data !== 'number' ? DEFAULT_CHILD_GOAL_SPARK_LIMIT : data;
+  }
+
+  async setChildGoalSparkLimit(familyId: string, limit: number): Promise<Result<void>> {
+    const value = Math.max(0, Math.min(100, Math.round(limit)));
+    const { data: fam, error: readError } = await this.client.from('families').select('settings').eq('id', familyId).single();
+    if (readError) return this.fail('limit_failed', readError.message);
+    const settings = { ...((fam?.settings as Record<string, unknown> | null) ?? {}), child_goal_spark_limit: value };
+    const { error } = await this.client.from('families').update({ settings }).eq('id', familyId);
+    return error ? this.fail('limit_failed', error.message) : { ok: true, data: undefined };
   }
 }

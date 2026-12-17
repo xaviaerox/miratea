@@ -196,7 +196,7 @@ export function SparkCelebrationOverlay({ delta, note, onClose }: SparkCelebrati
             transition={{ delay: 0.45 }}
             className="text-xl font-bold text-stone-800 dark:text-stone-100 mt-1 mb-4"
           >
-            ¡Enhorabuena! 🌟
+            ¡Bien hecho!
           </motion.h3>
 
           <motion.div
@@ -205,11 +205,8 @@ export function SparkCelebrationOverlay({ delta, note, onClose }: SparkCelebrati
             transition={{ delay: 0.55 }}
             className="bg-stone-50 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-4 mb-6 shadow-sm"
           >
-            <p className="text-[10px] font-extrabold text-stone-400 dark:text-stone-500 uppercase tracking-widest mb-1.5">
-              Por tu gran labor
-            </p>
-            <p className="text-base text-stone-700 dark:text-stone-200 italic font-medium leading-relaxed">
-              &quot;{note}&quot;
+            <p className="text-base text-stone-700 dark:text-stone-200 font-medium leading-relaxed">
+              {note}
             </p>
           </motion.div>
 
@@ -222,7 +219,7 @@ export function SparkCelebrationOverlay({ delta, note, onClose }: SparkCelebrati
             onClick={onClose}
             className="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-extrabold text-base transition-colors cursor-pointer shadow-md shadow-amber-500/10 hover:shadow-lg hover:shadow-amber-500/25"
           >
-            ¡Genial! Gracias 💛
+            Vale
           </motion.button>
         </motion.div>
       </div>

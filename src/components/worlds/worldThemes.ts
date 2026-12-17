@@ -101,19 +101,19 @@ export const WORLD_THEMES: WorldTheme[] = [
 ];
 
 export function getWorldPhase(score: number): { phase: 'seed' | 'sprout' | 'bloom'; label: string; icon: string } {
-  if (score >= 100) return { phase: 'bloom', label: 'Esplendor', icon: '✿' };
+  if (score >= 100) return { phase: 'bloom', label: 'Flor', icon: '✿' };
   if (score >= 31) return { phase: 'sprout', label: 'Brote', icon: '✣' };
   return { phase: 'seed', label: 'Semilla', icon: '○' };
 }
 
 export function getWorldProgress(score: number): { percent: number; nextLabel: string } {
   if (score >= 100) {
-    return { percent: 100, nextLabel: 'Esplendor máximo' };
+    return { percent: 100, nextLabel: 'en flor' };
   }
   if (score >= 31) {
     const percent = Math.round(((score - 31) / 69) * 100);
-    return { percent, nextLabel: 'para Esplendor' };
+    return { percent, nextLabel: 'hasta la flor' };
   }
   const percent = Math.round((score / 30) * 100);
-  return { percent, nextLabel: 'para Brote' };
+  return { percent, nextLabel: 'hasta el brote' };
 }

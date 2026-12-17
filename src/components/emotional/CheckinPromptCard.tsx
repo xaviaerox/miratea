@@ -133,7 +133,7 @@ export function CheckinPromptCard({ onComplete }: CheckinPromptCardProps) {
             onClick={() => handleWordSelect('')}
             className="text-xs text-stone-400 hover:text-stone-600 text-left"
           >
-            Saltar esta pregunta
+            Prefiero no elegir
           </button>
         </div>
       )}

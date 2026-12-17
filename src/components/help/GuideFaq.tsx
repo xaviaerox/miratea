@@ -14,51 +14,51 @@ export const GUIDE_FAQS: FaqItem[] = [
   {
     id: 'faq-1',
     category: 'rutinas',
-    question: '¿Qué ocurre si mi hijo o hija no completa una rutina o pasan varios días sin usar la app?',
+    question: '¿Qué pasa si un día no hace la rutina o pasamos días sin usar la app?',
     answer:
-      '¡Absolutamente nada! MIRATEA está estrictamente diseñada sin mecánicas de castigo ni contadores de rachas destructivas ("streaks"). Lumi nunca pierde nivel, nunca se enfada ni muestra tristeza por inactividad. Mañana siempre es un lienzo limpio para empezar con calma.',
+      'Nada. MIRATEA no tiene rachas ni nada que se pierda: está hecha sin mecánicas de castigo. Lumi nunca pierde nivel, no se enfada ni se pone triste. Al día siguiente se empieza de nuevo, con calma.',
   },
   {
     id: 'faq-2',
     category: 'familias',
-    question: '¿Pueden dos padres o tutores gestionar a los mismos hijos?',
+    question: '¿Podemos llevarlo los dos padres o tutores?',
     answer:
-      'Sí. El primer tutor que crea la familia puede ir a "Familia" en su panel parental y generar un código de invitación para "Adulto / Tutor". El segundo adulto solo tiene que registrarse con ese código y ambos compartirán la visión y gestión de los mismos hijos.',
+      'Sí. Quien crea la familia va a "Familia" en su panel y pulsa "+ Código para un adulto". La otra persona se registra con ese código y los dos veréis y gestionaréis lo mismo.',
   },
   {
     id: 'faq-3',
     category: 'familias',
-    question: '¿Cómo conecto el dispositivo o tablet de mi hijo a nuestra familia?',
+    question: '¿Cómo conecto la tablet o el móvil de mi hijo?',
     answer:
-      'Desde tu panel parental en "Familia", pulsa "+ Generar código para Niño". Obtendrás un código alfanumérico de 8 caracteres. Luego, en el dispositivo de tu hijo, abre MIRATEA, pulsa "Unirme a mi familia" (o accede a /join), introduce el código y su nombre. ¡Quedará vinculado al instante!',
+      'En tu panel, ve a "Familia" y pulsa "+ Código para un peque". Te dará un código de 8 caracteres. En su dispositivo, abre MIRATEA, pulsa "Unirme a mi familia" (o entra en /join) y escribe el código y su nombre. Queda conectado al momento.',
   },
   {
     id: 'faq-4',
     category: 'sparks',
-    question: '¿Qué son las Sparks ✦ y cómo se canjean los premios?',
+    question: '¿Qué son las Sparks ✦ y cómo se piden los premios?',
     answer:
-      'Las Sparks ✦ son la moneda afirmativa de MIRATEA. Los niños proponen los deseos o actividades que les gustaría conseguir desde su catálogo. Tú, como padre o madre, recibes la propuesta en tu panel, la apruebas y asignas el coste exacto en Sparks mediante un modal de 1-clic protegido por tu PIN. Al completar tareas y reunir las Sparks necesarias, el menor las canjea alegremente.',
+      'Las Sparks ✦ se ganan haciendo rutinas, pasos de objetivos y retos en familia. Vuestro hijo puede pedir un premio desde su pantalla. Os llega al panel, decidís cuántas Sparks cuesta y lo aprobáis con vuestro PIN. Cuando tenga las Sparks, lo canjea.',
   },
   {
     id: 'faq-5',
     category: 'seguridad',
-    question: '¿Qué datos de mi familia se envían a servicios de Inteligencia Artificial?',
+    question: '¿Qué datos de mi familia llegan a la inteligencia artificial?',
     answer:
-      'Ningún dato personal identificable (Zero-PII). Antes de consultar al motor de IA para desintegrar un objetivo complejo, nuestro middleware de seguridad "PiiSanitizer" sustituye automáticamente el nombre real del niño y los datos familiares por marcadores opacos como [CHILD_NAME]. Toda la información sensible permanece protegida en tu dispositivo y bajo cifrado seguro.',
+      'Ninguno que diga quién es vuestro hijo (por eso lo llamamos Zero-PII). Antes de pedir nada a la IA, un filtro (PiiSanitizer) cambia su nombre y los datos de la familia por marcadores como [CHILD_NAME]. Cuando llega la respuesta, el nombre se vuelve a poner solo en vuestra pantalla.',
   },
   {
     id: 'faq-6',
     category: 'seguridad',
-    question: '¿Para qué sirve el PIN Parental y qué pasa si lo olvido?',
+    question: '¿Para qué sirve el PIN de padres y qué hago si lo olvido?',
     answer:
-      'El PIN de 4 dígitos protege zonas delicadas: autorizar la generación de códigos para nuevos miembros, aprobar premios y exportar informes terapéuticos en PDF. Si lo olvidas, puedes restablecerlo verificando la contraseña de tu cuenta parental desde la sección "Seguridad Parental y PIN" en Familia.',
+      'El PIN de 4 números protege lo delicado: crear códigos para nuevos miembros, aprobar premios y descargar informes en PDF. Si lo olvidas, puedes cambiarlo en "Familia" → "PIN de padres" escribiendo la contraseña de tu cuenta.',
   },
   {
     id: 'faq-7',
     category: 'accesibilidad',
-    question: '¿Cómo activo la tipografía para dislexia o reduzco las animaciones?',
+    question: '¿Cómo pongo la letra para dislexia o quito animaciones?',
     answer:
-      'Ambas opciones residen unificadas en la Pestaña de Ajustes (Tab 5 / Perfil). Desde allí puedes activar con un solo toque la fuente adaptada OpenDyslexic y el modo "Menos Efectos y Animaciones" para evitar cualquier sobrecarga sensorial.',
+      'Las dos opciones están en la pestaña de Ajustes de la pantalla de tu hijo. Con un toque se activa la letra OpenDyslexic o "Menos movimiento", que quita animaciones y efectos.',
   },
 ];
 

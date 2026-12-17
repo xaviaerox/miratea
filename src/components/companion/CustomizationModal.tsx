@@ -50,7 +50,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
     setRenaming(true);
     const ok = await updateCompanionCustomization({ name: companionName.trim() });
     if (!ok) {
-      alert('Error al renombrar a tu compañero');
+      alert('No se ha podido cambiar el nombre. Prueba otra vez.');
     }
     setRenaming(false);
   }
@@ -68,7 +68,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
     if (!profile) return;
     if (item.exclusive) return; // Los objetos exclusivos solo se reciben como regalo
     if (sparkBalance < item.cost) {
-      alert('Todavía te faltan algunas Sparks ✦ para este objeto. Cada rutina te acerca un poquito.');
+      alert('Todavía te faltan Sparks ✦ para esto. Las irás ganando poco a poco.');
       return;
     }
 
@@ -84,7 +84,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
       });
 
       if (sparkError) {
-        alert('Error en la compra: ' + sparkError.message);
+        alert('No se ha podido comprar. Prueba otra vez en un momento.');
         setBuyingId(null);
         return;
       }
@@ -98,7 +98,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
         'static-parent-id'
       );
       if (!res.ok) {
-        alert('Error en la compra: ' + (res.error?.message ?? 'error'));
+        alert('No se ha podido comprar. Prueba otra vez en un momento.');
         setBuyingId(null);
         return;
       }
@@ -111,7 +111,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
     });
 
     if (!profileRes.ok) {
-      alert('Error al guardar el accesorio desbloqueado: ' + (profileRes.error?.message ?? 'error'));
+      alert('Se ha comprado, pero no se ha podido guardar. Avisa a tu familia.');
       setBuyingId(null);
       return;
     }
@@ -152,7 +152,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
     const { ok } = await updateProfile({
       avatar_accessory: isEquipped ? null : item.value
     });
-    if (!ok) alert('Error al equipar el accesorio');
+    if (!ok) alert('No se ha podido poner. Prueba otra vez.');
   }
 
   async function handleEquipCompanion(item: CustomizationItem) {
@@ -161,13 +161,13 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
       const ok = await updateCompanionCustomization({
         equipped_accessory: isEquipped ? null : item.value
       });
-      if (!ok) alert('Error al equipar el accesorio del compañero');
+      if (!ok) alert('No se ha podido poner. Prueba otra vez.');
     } else {
       const isEquipped = companionTheme === item.value;
       const ok = await updateCompanionCustomization({
         equipped_color_theme: isEquipped ? null : item.value
       });
-      if (!ok) alert('Error al aplicar el estilo del compañero');
+      if (!ok) alert('No se ha podido cambiar el color. Prueba otra vez.');
     }
   }
 
@@ -208,10 +208,10 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                 </div>
                 <div>
                   <h2 id="customization-modal-title" className="font-display text-xl font-bold text-stone-850 dark:text-stone-100">
-                    Armario de Sparks ✦
+                    Armario
                   </h2>
                   <p className="text-xs text-stone-400 mt-0.5 font-body">
-                    Personaliza tu personaje y el aspecto de tu compañero
+                    Cambia cómo eres tú y cómo es tu compañero
                   </p>
                 </div>
               </div>
@@ -235,7 +235,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                 }`}
               >
                 <Smile className="w-4 h-4 text-bloom-500" />
-                <span>Mi Personaje</span>
+                <span>Yo</span>
               </button>
               <button
                 role="tab"
@@ -248,7 +248,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                 }`}
               >
                 <Sparkles className="w-4 h-4 text-amber-500" />
-                <span>Mi Compañero</span>
+                <span>Mi compañero</span>
               </button>
             </div>
 
@@ -267,14 +267,14 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                       className="shadow-md"
                     />
                     <span className="text-xs text-stone-500 font-bold mt-3 font-display tracking-wide">
-                      Vista previa de tu avatar
+                      Así te ves
                     </span>
                   </div>
 
                   {/* BASE VECTOR AVATAR SELECTION */}
                   <div className="space-y-2">
                     <h3 className="text-xs font-bold text-stone-400 uppercase tracking-widest font-display">
-                      Elige tu personaje base (Gratis)
+                      Elige cómo eres (gratis)
                     </h3>
                     <div className="grid grid-cols-4 sm:grid-cols-7 gap-2.5">
                       {EMOJI_OPTIONS.map(emoji => (
@@ -300,7 +300,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                   {/* ACCESSORY STORE/WARDROBE */}
                   <div className="space-y-2.5">
                     <h3 className="text-xs font-bold text-stone-400 uppercase tracking-widest">
-                      Accesorios de cabeza y cara
+                      Gorros, gafas y más
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {getVisibleItems('accessory', unlocked).map(item => {
@@ -395,7 +395,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                           value={companionName}
                           onChange={(e) => setCompanionName(e.target.value)}
                           className="text-center text-base font-bold text-stone-850 dark:text-stone-100 bg-transparent border-b border-transparent focus:border-stone-300 dark:focus:border-stone-750 focus:outline-none px-2 py-0.5 w-full max-w-[180px] hover:bg-stone-100/50 dark:hover:bg-stone-800 rounded transition-all"
-                          placeholder="Nombre de tu compañero..."
+                          placeholder="Nombre de tu compañero…"
                           maxLength={20}
                         />
                         {companionName !== (companion?.name || '') && (
@@ -404,12 +404,12 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                             disabled={renaming || !companionName.trim()}
                             className="text-[10px] font-extrabold px-3 py-1.5 bg-bloom-50 hover:bg-bloom-100 text-bloom-600 rounded-xl cursor-pointer transition-colors shadow-soft"
                           >
-                            {renaming ? 'Guardando...' : 'Guardar'}
+                            {renaming ? 'Guardando…' : 'Guardar'}
                           </button>
                         )}
                       </div>
                       <span className="text-[10px] text-stone-400 font-semibold">
-                        Haz clic en el nombre arriba para cambiarlo ✏_
+                        Toca el nombre para cambiarlo ✏
                       </span>
                     </div>
                   </div>
@@ -417,7 +417,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                   {/* COMPANION ACCESSORIES */}
                   <div className="space-y-2.5">
                     <h3 className="text-xs font-bold text-stone-400 uppercase tracking-widest">
-                      Accesorios para equipar
+                      Cosas para ponerle
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {getVisibleItems('accessory', unlocked).map(item => {
@@ -491,7 +491,7 @@ export function CustomizationModal({ isOpen, onClose, sparkBalance, onPurchaseSu
                   {/* COMPANION SKINS/THEMES */}
                   <div className="space-y-2.5">
                     <h3 className="text-xs font-bold text-stone-400 uppercase tracking-widest">
-                      Pieles y colores de energía
+                      Colores
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {getVisibleItems('theme', unlocked).map(item => {

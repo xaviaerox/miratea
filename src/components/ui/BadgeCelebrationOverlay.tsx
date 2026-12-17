@@ -27,7 +27,7 @@ const PARTICLE_COLORS = ['#fbbf24', '#f59e0b', '#3b82f6', '#10b981', '#ec4899', 
 const VALUE_LABELS: Record<string, string> = {
   autonomy: 'Autonomía',
   empathy: 'Empatía',
-  regulation: 'Regulación Emocional',
+  regulation: 'Calma y emociones',
   connection: 'Constancia',
   courage: 'Valentía',
   curiosity: 'Creatividad',
@@ -97,38 +97,38 @@ const generateParticles = (count = 75): Particle[] => {
 function getCompanionCongratulation(dimensionId: string, tier: 'bronze' | 'silver' | 'gold'): string {
   const congrats: Record<string, Record<'bronze' | 'silver' | 'gold', string>> = {
     autonomy: {
-      bronze: "¡Mira cómo brillas por ti mismo! Cada paso independiente que das es un paso gigante.",
-      silver: "¡Eres un explorador increíble! Estás haciendo tantas cosas por ti mismo, ¡estoy súper orgulloso!",
-      gold: "¡Eres el rey de la autonomía! Has demostrado que puedes guiar tu propio camino con gran responsabilidad."
+      bronze: 'Cada vez haces más cosas sin ayuda. Se nota.',
+      silver: 'Haces muchas cosas por tu cuenta. Me alegro mucho por ti.',
+      gold: 'Ya decides y te organizas sin ayuda. Eso cuesta, y lo has conseguido.',
     },
     empathy: {
-      bronze: "¡Tu corazón es muy grande! Compartir amor y amabilidad hace que nuestro mundo sea un lugar más cálido.",
-      silver: "¡Tu empatía brilla como un faro! Siempre pensando en los demás y ayudando con una sonrisa.",
-      gold: "¡Tienes un alma de oro! Tu gran empatía y generosidad han construido puentes de arcoíris."
+      bronze: 'Te has fijado en cómo estaban los demás. Eso es cuidar.',
+      silver: 'Ayudas a los demás sin que te lo pidan. Eso se nota en casa.',
+      gold: 'Cuidas mucho a la gente que te rodea. Tu familia lo ve.',
     },
     regulation: {
-      bronze: "¡Qué gran calma! Respirar hondo y entender tus emociones nos ayuda a crecer juntos.",
-      silver: "¡Encontraste tu equilibrio! Me encanta cómo gestionas las tormentas y traes de vuelta la luz del sol.",
-      gold: "¡Un maestro de la paz! Tu calma y sabiduría emocional iluminan todo el Lago de la Calma."
+      bronze: 'Has parado a respirar cuando lo necesitabas. Eso ayuda mucho.',
+      silver: 'Cada vez sabes mejor qué hacer cuando algo te enfada o te asusta.',
+      gold: 'Conoces tus emociones y sabes calmarte. Eso se aprende poco a poco, y tú lo has hecho.',
     },
     connection: {
-      bronze: "¡La constancia es tu superpoder! Seguir adelante día a día hace que tu mundo florezca.",
-      silver: "¡Tu constancia es asombrosa! Cada hábito diario ha hecho crecer hermosos frutos en el valle.",
-      gold: "¡Eres imparable! Tu increíble disciplina y perseverancia han transformado el Valle de los Hábitos."
+      bronze: 'Has seguido con tus rutinas día tras día.',
+      silver: 'Tus rutinas ya son parte de tu día. Te salen solas.',
+      gold: 'Llevas mucho tiempo cuidando tus rutinas. Tu mundo lo nota.',
     },
     courage: {
-      bronze: "¡Eres muy valiente! Enfrentar nuevos retos hace que tu confianza crezca fuerte.",
-      silver: "¡Qué gran valentía! Has escalado senderos difíciles y no te has rendido frente a los obstáculos.",
-      gold: "¡Un verdadero héroe! Has conquistado las cumbres más altas de las Montañas del Esfuerzo."
+      bronze: 'Te has atrevido con algo nuevo. Eso es ser valiente.',
+      silver: 'Algo te costaba y has seguido intentándolo.',
+      gold: 'Has hecho cosas que antes te daban miedo. Me alegro mucho por ti.',
     },
     curiosity: {
-      bronze: "¡Tu imaginación vuela alto! Crear y aprender cosas nuevas hace que cada día sea divertido.",
-      silver: "¡Qué mente tan brillante y curiosa! Siempre descubriendo nuevas ideas y soluciones únicas.",
-      gold: "¡Un creador legendario! Has llenado nuestro armario de recuerdos mágicos con tu gran creatividad."
-    }
+      bronze: 'Te gusta probar cosas nuevas. Así se aprende.',
+      silver: 'Haces muchas preguntas y buscas tus propias ideas.',
+      gold: 'Inventas, preguntas y creas cosas tuyas. Sigue así, a tu ritmo.',
+    },
   };
 
-  return congrats[dimensionId]?.[tier] || "¡Muchas felicidades! Sigue adelante con esa gran energía. ✦";
+  return congrats[dimensionId]?.[tier] || 'Tu familia ha querido reconocer algo que has hecho. ✦';
 }
 
 export function BadgeCelebrationOverlay({ dimensionId, tier, parentNote, companionName, onClose }: BadgeCelebrationOverlayProps) {
@@ -313,7 +313,7 @@ export function BadgeCelebrationOverlay({ dimensionId, tier, parentNote, compani
               className="bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100/50 dark:border-indigo-900/30 rounded-2xl p-4.5 mb-4 shadow-soft text-left"
             >
               <p className="text-[9px] font-black text-indigo-400 dark:text-indigo-500 uppercase tracking-widest mb-1 font-display">
-                Mensaje de tus papás 💛
+                Mensaje de tu familia 💛
               </p>
               <p className="text-sm text-stone-700 dark:text-stone-200 italic font-medium font-body leading-relaxed">
                 &quot;{parentNote}&quot;
@@ -350,7 +350,7 @@ export function BadgeCelebrationOverlay({ dimensionId, tier, parentNote, compani
             onClick={onClose}
             className="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-850 text-white font-extrabold text-base transition-all cursor-pointer shadow-md shadow-indigo-600/10 hover:shadow-lg hover:shadow-indigo-600/25"
           >
-            ¡Súper! Ver en mi colección ✧
+            Ver mis insignias ✧
           </motion.button>
         </motion.div>
       </div>

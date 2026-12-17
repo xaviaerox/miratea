@@ -9,6 +9,7 @@ El repositorio `xaviaerox/miratea` está sincronizado con este Project y es la f
 ## 1. PRINCIPIOS ÉTICOS INMUTABLES (REGLA DE ORO)
 - **Neurodivergent-First y sin punición**: prohibido añadir rachas que se pierdan (*streaks*), clasificaciones competitivas, temporizadores de estrés o lenguaje culpabilizador ("has fallado", "perdiste"). El compañero digital *Lumi* JAMÁS involuciona ni pierde nivel. Tono calmado, sin urgencia ni exclamaciones de presión.
 - **Moneda del sistema**: se llama SIEMPRE **Sparks** (o **Sparks ✦**). Prohibido usar "chispas" o "estrellas" como moneda.
+- **Voz**: todo texto nuevo (interfaz, Lumi, prompts de IA) sigue `docs/GUIA_DE_VOZ.md`: español de España, frases cortas, sin palabras grandes, neutro en género con el niño.
 - **Protección PII**: toda llamada a modelos de lenguaje o APIs externas con datos de menores se anonimiza antes (`PiiSanitizer` en `src/lib/security/PiiSanitizer.ts` y su copia en `supabase/functions/_shared/common.ts`).
 - **Inmutabilidad del isotipo**: el icono oficial (`public/icon.svg`, `icon-192x192.png`, `icon-512x512.png`, `favicon.ico`, `MiraLogo.tsx`) es inmutable.
 

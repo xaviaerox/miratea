@@ -1,6 +1,7 @@
 import type { GoalWithMicrotasks, GoalMicrotask } from '@/types';
 import { getGoalsAdapter } from '@/lib/adapters';
 import { getNextMicrotask } from '@/lib/goals/MicrotaskEngine';
+import { isChildProposal, isStalled } from '@/lib/goals/goalFollowUp';
 
 export interface GoalState {
   activeGoals: GoalWithMicrotasks[];
@@ -17,13 +18,13 @@ export async function fetchGoalState(profileId: string): Promise<GoalState> {
   }
 
   const activeList = res.data.filter(g => g.status === 'active');
-  const proposedList = res.data.filter(g => g.status === 'paused' && g.co_created);
+  const proposedList = res.data.filter(isChildProposal);
 
   const active = activeList[0] || null;
   let task: GoalMicrotask | null = null;
 
   if (active) {
-    const isStuck = Date.now() - new Date(active.updated_at).getTime() > 48 * 60 * 60 * 1000;
+    const isStuck = isStalled(active);
     const next = getNextMicrotask(active.microtasks);
     if (next) {
       task = { ...next, isStuck } as GoalMicrotask;

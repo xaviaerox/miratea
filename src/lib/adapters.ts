@@ -22,7 +22,7 @@ import type { IRoutineAdapter, CreateRoutineParams, CompleteRoutineParams }   fr
 
 import { StaticGoalsAdapter }   from './goals/adapters/StaticGoalsAdapter';
 import { SupabaseGoalsAdapter } from './goals/adapters/SupabaseGoalsAdapter';
-import type { IGoalsAdapter, CreateGoalParams }   from './goals/adapters/IGoalsAdapter';
+import type { IGoalsAdapter, CreateGoalParams, CreateChildGoalParams, CreateChildGoalResult } from './goals/adapters/IGoalsAdapter';
 
 import { StaticEmotionalAdapter }   from './emotional/adapters/StaticEmotionalAdapter';
 import { SupabaseEmotionalAdapter } from './emotional/adapters/SupabaseEmotionalAdapter';
@@ -35,6 +35,11 @@ import type { IRewardsAdapter }   from './rewards/adapters/IRewardsAdapter';
 import { StaticProgressionAdapter }   from './progression/adapters/StaticProgressionAdapter';
 import { SupabaseProgressionAdapter } from './progression/adapters/SupabaseProgressionAdapter';
 import type { IProgressionAdapter }   from './progression/adapters/IProgressionAdapter';
+
+import { StaticChallengesAdapter }   from './challenges/adapters/StaticChallengesAdapter';
+import { SupabaseChallengesAdapter } from './challenges/adapters/SupabaseChallengesAdapter';
+import type { IChallengesAdapter, ChallengeActor } from './challenges/adapters/IChallengesAdapter';
+import type { ChallengeDraft } from './challenges/challengeLogic';
 
 import { StaticSparkAdapter }   from './sparks/adapters/StaticSparkAdapter';
 import { SupabaseSparkAdapter } from './sparks/adapters/SupabaseSparkAdapter';
@@ -56,6 +61,11 @@ import type {
   Goal,
   GoalMicrotask,
   GoalWithMicrotasks,
+  GoalCheckinAnswer,
+  GoalEncouragement,
+  FamilyChallenge,
+  FamilyChallengeWithProgress,
+  ContributeResult,
   EmotionalCheckin,
   EmotionalWeeklySummary,
   Reward,
@@ -222,10 +232,19 @@ class DelegatingGoalsAdapter implements IGoalsAdapter {
   getGoals(childId: string): Promise<Result<GoalWithMicrotasks[]>> { return this.active.getGoals(childId); }
   getGoal(goalId: string): Promise<Result<GoalWithMicrotasks>> { return this.active.getGoal(goalId); }
   createGoal(params: CreateGoalParams): Promise<Result<GoalWithMicrotasks>> { return this.active.createGoal(params); }
-  updateGoal(goalId: string, updates: Partial<Pick<Goal, 'title' | 'description' | 'why' | 'status' | 'target_date' | 'visibility' | 'co_created' | 'child_id' | 'one_per_day'>>, microtasks?: Omit<GoalMicrotask, 'id' | 'goal_id'>[]): Promise<Result<GoalWithMicrotasks>> { return this.active.updateGoal(goalId, updates, microtasks); }
+  updateGoal(goalId: string, updates: Partial<Pick<Goal, 'title' | 'description' | 'why' | 'status' | 'target_date' | 'visibility' | 'co_created' | 'child_id' | 'one_per_day' | 'paused_reason'>>, microtasks?: Omit<GoalMicrotask, 'id' | 'goal_id'>[]): Promise<Result<GoalWithMicrotasks>> { return this.active.updateGoal(goalId, updates, microtasks); }
   completeMicrotask(microtaskId: string, completedBy: string): Promise<Result<GoalMicrotask>> { return this.active.completeMicrotask(microtaskId, completedBy); }
   uncompleteMicrotask(microtaskId: string): Promise<Result<GoalMicrotask>> { return this.active.uncompleteMicrotask(microtaskId); }
   addMicrotasks(goalId: string, microtasks: ParsedMicrotask[]): Promise<Result<GoalMicrotask[]>> { return this.active.addMicrotasks(goalId, microtasks); }
+  createChildGoal(params: CreateChildGoalParams): Promise<Result<CreateChildGoalResult>> { return this.active.createChildGoal(params); }
+  childCheckin(goalId: string, answer: GoalCheckinAnswer): Promise<Result<void>> { return this.active.childCheckin(goalId, answer); }
+  setGoalPaused(goalId: string, paused: boolean): Promise<Result<void>> { return this.active.setGoalPaused(goalId, paused); }
+  splitMicrotask(microtaskId: string, titles: string[]): Promise<Result<void>> { return this.active.splitMicrotask(microtaskId, titles); }
+  respondToParentProposal(goalId: string, accept: boolean): Promise<Result<void>> { return this.active.respondToParentProposal(goalId, accept); }
+  sendEncouragement(params: { family_id: string; child_id: string; goal_id?: string; from_id: string; message: string }): Promise<Result<void>> { return this.active.sendEncouragement(params); }
+  takeEncouragements(childId: string): Promise<Result<GoalEncouragement[]>> { return this.active.takeEncouragements(childId); }
+  getChildGoalSparkLimit(familyId: string): Promise<number> { return this.active.getChildGoalSparkLimit(familyId); }
+  setChildGoalSparkLimit(familyId: string, limit: number): Promise<Result<void>> { return this.active.setChildGoalSparkLimit(familyId, limit); }
 }
 
 class DelegatingEmotionalAdapter implements IEmotionalAdapter {
@@ -290,6 +309,20 @@ class DelegatingSparkAdapter implements ISparkAdapter {
   claimSeasonalGift(childId: string, familyId: string, giftId: string, sparks: number, note: string): Promise<Result<{ sparks: number; alreadyClaimed: boolean }>> { return this.active.claimSeasonalGift(childId, familyId, giftId, sparks, note); }
 }
 
+class DelegatingChallengesAdapter implements IChallengesAdapter {
+  private staticAdapter = new StaticChallengesAdapter();
+  private supabaseAdapter = new SupabaseChallengesAdapter(supabase);
+
+  private get active(): IChallengesAdapter {
+    return isUseSupabase() ? this.supabaseAdapter : this.staticAdapter;
+  }
+
+  getChallenges(familyId: string): Promise<Result<FamilyChallengeWithProgress[]>> { return this.active.getChallenges(familyId); }
+  createChallenge(familyId: string, draft: ChallengeDraft): Promise<Result<FamilyChallenge>> { return this.active.createChallenge(familyId, draft); }
+  archiveChallenge(challengeId: string): Promise<Result<void>> { return this.active.archiveChallenge(challengeId); }
+  contribute(challengeId: string, actor: ChallengeActor, note?: string): Promise<Result<ContributeResult>> { return this.active.contribute(challengeId, actor, note); }
+}
+
 const authAdapterInstance        = new DelegatingAuthAdapter();
 const familyAdapterInstance      = new DelegatingFamilyAdapter();
 const companionAdapterInstance   = new DelegatingCompanionAdapter();
@@ -299,6 +332,7 @@ const emotionalAdapterInstance   = new DelegatingEmotionalAdapter();
 const rewardsAdapterInstance     = new DelegatingRewardsAdapter();
 const progressionAdapterInstance = new DelegatingProgressionAdapter();
 const sparkAdapterInstance       = new DelegatingSparkAdapter();
+const challengesAdapterInstance  = new DelegatingChallengesAdapter();
 
 export function getAuthAdapter(): IAuthAdapter { return authAdapterInstance; }
 export function getFamilyAdapter(): IFamilyAdapter { return familyAdapterInstance; }
@@ -309,3 +343,4 @@ export function getEmotionalAdapter(): IEmotionalAdapter { return emotionalAdapt
 export function getRewardsAdapter(): IRewardsAdapter { return rewardsAdapterInstance; }
 export function getProgressionAdapter(): IProgressionAdapter { return progressionAdapterInstance; }
 export function getSparkAdapter(): ISparkAdapter { return sparkAdapterInstance; }
+export function getChallengesAdapter(): IChallengesAdapter { return challengesAdapterInstance; }

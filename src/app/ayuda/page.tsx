@@ -40,9 +40,9 @@ export default function AyudaPage() {
 
   const backLabel = session
     ? session.profile.role === 'parent'
-      ? 'Volver al Panel'
-      : 'Volver al Inicio'
-    : 'Volver a Bienvenida';
+      ? 'Volver al panel'
+      : 'Volver al inicio'
+    : 'Volver';
 
   const isVisible = (catId: string, keywords = '') => {
     const matchesCategory = activeCategory === 'todos' || activeCategory === catId;
@@ -93,15 +93,15 @@ export default function AyudaPage() {
         <div className="max-w-4xl mx-auto text-center space-y-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold border border-amber-300 shadow-soft">
             <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-            <span>Acompañamiento Afirmativo y sin Ansiedad</span>
+            <span>Sin prisa y sin castigos</span>
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-display font-bold text-stone-900 tracking-tight">
-            Guía de MIRATEA para Familias: De la A a la Z
+            Cómo funciona MIRATEA
           </h1>
 
           <p className="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-            Tu manual paso a paso para configurar tu hogar, invitar a tus hijos, establecer rutinas visuales amables y entender cómo funciona cada rincón de MIRATEA.
+            Todo lo que necesitáis para empezar: crear la cuenta, conectar a vuestros hijos, preparar rutinas y entender cada parte de la app.
           </p>
 
           {/* QUICK SEARCH BAR */}
@@ -111,7 +111,7 @@ export default function AyudaPage() {
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Buscar tema (ej. invitar hijo, premios, PIN, Lumi...)"
+              placeholder="Buscar (por ejemplo: invitar, premios, PIN, Lumi…)"
               className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs sm:text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-600/40 shadow-soft"
             />
             {searchQuery && (
@@ -147,39 +147,39 @@ export default function AyudaPage() {
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold text-stone-800">
-                  1. Filosofía de MIRATEA y Enfoque Neurodivergente
+                  1. Qué es MIRATEA
                 </h2>
-                <p className="text-xs text-stone-500">Diseñado desde el respeto neurológico y la calma</p>
+                <p className="text-xs text-stone-500">Pensada para niños que necesitan las cosas claras y sin prisa</p>
               </div>
             </div>
 
             <div className="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-soft space-y-4">
               <p className="text-sm text-stone-700 leading-relaxed">
-                MIRATEA es un entorno seguro para personas en el <strong>Espectro Autista (TEA), TDAH, Altas Capacidades y sus familias</strong>. A diferencia de las aplicaciones tradicionales de productividad infantil, MIRATEA descansa sobre <strong>tres pilares inmutables</strong>:
+                MIRATEA es para familias con niños con <strong>autismo (TEA), TDAH o altas capacidades</strong>. Ayuda con las rutinas, los objetivos y las emociones del día a día, y se apoya en <strong>tres ideas que no cambian</strong>:
               </p>
 
               <div className="grid sm:grid-cols-3 gap-4 pt-2">
                 <div className="p-4 rounded-2xl bg-[#FAF9F7] border border-stone-200/80 space-y-1.5">
                   <span className="text-xl">🚫</span>
-                  <h3 className="text-xs font-bold text-stone-800 uppercase tracking-wide">Cero Punición</h3>
+                  <h3 className="text-xs font-bold text-stone-800 uppercase tracking-wide">Sin castigos</h3>
                   <p className="text-xs text-stone-600 leading-normal">
-                    Sin contadores de rachas destructivas (*streaks*). Si un día no se completa una tarea, mañana es un lienzo limpio sin reproches ni penalizaciones.
+                    No hay rachas que se pierdan. Si un día no sale, al día siguiente se empieza de nuevo, sin reproches.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[#FAF9F7] border border-stone-200/80 space-y-1.5">
                   <span className="text-xl">🛡️</span>
-                  <h3 className="text-xs font-bold text-stone-800 uppercase tracking-wide">Compañero Incondicional</h3>
+                  <h3 className="text-xs font-bold text-stone-800 uppercase tracking-wide">Un compañero que no juzga</h3>
                   <p className="text-xs text-stone-600 leading-normal">
-                    Lumi nunca pierde nivel, nunca se entristece ni muestra abandono. Su función es acompañar y ser un ancla de confianza afectiva.
+                    Lumi nunca pierde nivel ni se enfada. Acompaña y celebra, pero no sustituye a la familia.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[#FAF9F7] border border-stone-200/80 space-y-1.5">
                   <span className="text-xl">🌿</span>
-                  <h3 className="text-xs font-bold text-stone-800 uppercase tracking-wide">Calma Sensorial</h3>
+                  <h3 className="text-xs font-bold text-stone-800 uppercase tracking-wide">Calma para los sentidos</h3>
                   <p className="text-xs text-stone-600 leading-normal">
-                    Paleta de colores suave (#FAF9F7), tipografía adaptada, sin sonidos estridentes ni elementos que generen sobrecarga o urgencia innecesaria.
+                    Colores suaves, letra adaptable, sin ruidos fuertes ni cuentas atrás que metan prisa.
                   </p>
                 </div>
               </div>
@@ -196,9 +196,9 @@ export default function AyudaPage() {
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold text-stone-800">
-                  2. Registro Parental y Primeros Pasos
+                  2. Crear la cuenta
                 </h2>
-                <p className="text-xs text-stone-500">Cómo dar de alta tu cuenta y ponerle nombre a vuestro hogar</p>
+                <p className="text-xs text-stone-500">Lo hace una persona adulta, en un par de minutos</p>
               </div>
             </div>
 
@@ -206,31 +206,31 @@ export default function AyudaPage() {
               <GuideStepCard
                 stepNumber={1}
                 actor="parent"
-                title="Acceder al Registro Parental"
-                description="Entra en la sección de registro para adultos o tutores legales."
+                title="Registrarte"
+                description="El registro lo hace siempre una persona adulta."
                 details={[
-                  'Dirígete a /signup o pulsa "Probar MIRATEA" desde la página de inicio.',
-                  'Introduce tu nombre de tutor o adulto responsable.',
-                  'Aporta tu correo electrónico y define una contraseña segura de al menos 8 caracteres.',
+                  'Entra en /signup o pulsa "Probar MIRATEA" en la página de inicio.',
+                  'Escribe tu nombre.',
+                  'Pon tu correo y una contraseña de al menos 8 caracteres.',
                 ]}
               />
 
               <GuideStepCard
                 stepNumber={2}
                 actor="parent"
-                title="Consentimiento Legal Reforzado (RGPD / COPPA)"
-                description="Antes de avanzar, deberás marcar la casilla de verificación confirmando tu mayoría de edad y tutela legal sobre los menores de la unidad familiar."
-                tip="Este paso garantiza el cumplimiento estricto de la normativa de protección de datos infantiles. Ningún menor puede registrarse de forma autónoma sin el aval del tutor."
+                title="Confirmar que eres su tutor legal"
+                description="Marca la casilla que confirma que eres mayor de edad y tienes la tutela legal de los niños que vas a añadir."
+                tip="Lo pide la ley de protección de datos (RGPD). Ningún niño puede registrarse sin una persona adulta."
               />
 
               <GuideStepCard
                 stepNumber={3}
                 actor="parent"
-                title="Bautizar el Espacio Familiar"
-                description="Elige un nombre para vuestro hogar (por ejemplo: 'Familia García' o 'La Nave de Lucas')."
+                title="Ponerle nombre a vuestra familia"
+                description="Por ejemplo, «Los García» o «La familia de Lucas»."
                 details={[
-                  'Este nombre identificará el espacio compartido en el que convivirán las rutinas y objetivos.',
-                  'Al completar este paso, accederás automáticamente a tu Panel Parental (/dashboard).',
+                  'Es el nombre del espacio donde estarán vuestras rutinas y objetivos.',
+                  'Al terminar, entras en tu panel de padres.',
                 ]}
               />
 
@@ -238,7 +238,7 @@ export default function AyudaPage() {
                 <div>
                   <span className="font-bold">¿Quieres probar sin registrarte todavía?</span>
                   <p className="text-teal-700 mt-0.5">
-                    Puedes pulsar &ldquo;Modo Demo 1-Clic&rdquo; en la pantalla de inicio de sesión para explorar toda la aplicación al instante con datos de ejemplo en memoria.
+                    ¿Queréis verla antes? En la pantalla de entrar, pulsa el modo demo y prueba la app con datos de ejemplo, sin registrarte.
                   </p>
                 </div>
                 <Link
@@ -261,9 +261,9 @@ export default function AyudaPage() {
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold text-stone-800">
-                  3. Gestión Familiar y Conexión de Hijos
+                  3. Conectar a vuestros hijos
                 </h2>
-                <p className="text-xs text-stone-500">Cómo vincular a otros tutores y a los dispositivos de los niños</p>
+                <p className="text-xs text-stone-500">Y a otra persona adulta, si queréis</p>
               </div>
             </div>
 
@@ -271,47 +271,47 @@ export default function AyudaPage() {
               <GuideStepCard
                 stepNumber={1}
                 actor="parent"
-                title="Generar el Código de Invitación para el Hijo"
-                description="Desde tu Panel Parental, ve a la pestaña 'Familia' (/dashboard/family)."
+                title="Crear el código de vuestro hijo"
+                description="En tu panel, ve a «Familia»."
                 details={[
-                  'Busca la sección "Invitar a la Familia" y haz clic en "+ Generar código para Niño".',
-                  'Se solicitará tu PIN Parental de 4 dígitos para confirmar la acción segura.',
-                  'Obtendrás un código alfanumérico exclusivo de 8 caracteres (ej. ABCD1234) válido durante 7 días.',
+                  'En «Invitar a alguien», pulsa «+ Código para un peque».',
+                  'Te pedirá tu PIN de padres.',
+                  'Te dará un código de 8 caracteres (como ABCD1234) que sirve durante 7 días.',
                 ]}
-                tip="Puedes generar códigos individuales para cada uno de tus hijos si tienes más de uno."
+                tip="Si tenéis más de un hijo, cread un código para cada uno."
               />
 
               <GuideStepCard
                 stepNumber={2}
                 actor="child"
-                title="Conectar el Dispositivo del Menor"
-                description="En la tablet, móvil o navegador que utilizará el niño, abre MIRATEA."
+                title="Conectar su tablet o móvil"
+                description="En el dispositivo que va a usar, abre MIRATEA."
                 details={[
-                  'En la pantalla inicial, pulsa en "Unirme a mi familia" (o visita directamente /join).',
-                  'El niño introduce el código de 8 caracteres que le facilitaste.',
-                  'Escribe su nombre o alias preferido y, opcionalmente, su año de nacimiento.',
+                  'Pulsa «Unirme a mi familia» (o entra en /join).',
+                  'Escribe el código.',
+                  'Pon su nombre o como le gusta que le llamen y, si queréis, su año de nacimiento.',
                 ]}
               />
 
               <GuideStepCard
                 stepNumber={3}
                 actor="child"
-                title="Onboarding Infantil y Selección de Lumi"
-                description="Al validar el código, el menor entra en el asistente sensorial de bienvenida."
+                title="Conocer a Lumi"
+                description="La primera vez que entra, conoce a su compañero."
                 details={[
-                  'Conocerá a Lumi y podrá elegir su apariencia inicial y su mundo temático favorito.',
-                  'A partir de ese momento, su perfil quedará vinculado de por vida a tu espacio familiar.',
+                  'Le pone nombre y después puede elegir su mundo.',
+                  'Desde ese momento su perfil queda dentro de vuestra familia.',
                 ]}
               />
 
               <GuideStepCard
                 stepNumber={4}
                 actor="parent"
-                title="Invitar a un Segundo Adulto o Terapeuta"
-                description="Si deseas que otra persona (pareja, abuelo o terapeuta) tenga acceso parental:"
+                title="Invitar a otra persona adulta"
+                description="Por ejemplo, tu pareja, una abuela o su terapeuta:"
                 details={[
-                  'En /dashboard/family, pulsa "+ Generar código para Adulto".',
-                  'El segundo tutor accede a /join con ese código y dispondrá de acceso a los informes y rutinas de la familia.',
+                  'En «Familia», pulsa «+ Código para un adulto».',
+                  'Esa persona entra en /join con el código y podrá ver y gestionar lo mismo que tú.',
                 ]}
               />
             </div>
@@ -327,9 +327,9 @@ export default function AyudaPage() {
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold text-stone-800">
-                  4. El Compañero Digital Lumi
+                  4. Lumi, su compañero
                 </h2>
-                <p className="text-xs text-stone-500">Un amigo incondicional que celebra logros sin juzgar descansos</p>
+                <p className="text-xs text-stone-500">Acompaña, celebra y no juzga los días de descanso</p>
               </div>
             </div>
 
@@ -341,19 +341,19 @@ export default function AyudaPage() {
                 <div className="space-y-2 text-center sm:text-left">
                   <h3 className="text-base font-bold text-stone-800">¿Quién es Lumi?</h3>
                   <p className="text-xs text-stone-600 leading-relaxed">
-                    Lumi es la estrella guía de MIRATEA. Nació para ofrecer a los niños una presencia comprensiva en sus retos cotidianos. Lumi habla en un tono cercano, sereno y libre de órdenes autoritarias.
+                    Lumi es el compañero que vive en la app. Habla poco y con calma, nunca da órdenes y crece a medida que vuestro hijo usa MIRATEA. Si algo le preocupa, le anima a contároslo.
                   </p>
                 </div>
               </div>
 
               <div className="border-t border-stone-100 pt-4 grid sm:grid-cols-2 gap-3 text-xs text-stone-600">
                 <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200/70">
-                  <strong className="text-stone-800 block mb-1">✦ El Armario de Lumi</strong>
-                  Los niños pueden personalizar su compañero desde la pestaña de Ajustes (Armario), eligiendo colores y estilos según su estado de ánimo.
+                  <strong className="text-stone-800 block mb-1">✦ El armario</strong>
+                  Desde Ajustes → Armario puede cambiar los colores y accesorios de Lumi con sus Sparks ✦.
                 </div>
                 <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200/70">
-                  <strong className="text-stone-800 block mb-1">✦ Mundos Temáticos</strong>
-                  Pueden ambientar la aplicación con diferentes mundos (El Bosque Tranquilo, La Galaxia de Cristal, El Océano Sereno), adaptando los tonos a su comodidad sensorial.
+                  <strong className="text-stone-800 block mb-1">✦ Los mundos</strong>
+                  Hay cinco mundos (Lago de la Calma, Valle de los Hábitos, Bosque de la Autonomía, Montañas del Esfuerzo y Reino de la Vida Social). Cada uno crece con lo que hace.
                 </div>
               </div>
             </div>
@@ -369,9 +369,9 @@ export default function AyudaPage() {
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold text-stone-800">
-                  5. Rutinas Visuales sin Ansiedad
+                  5. Rutinas
                 </h2>
-                <p className="text-xs text-stone-500">Estructura predecible para el despertar, el colegio y el descanso</p>
+                <p className="text-xs text-stone-500">Saber qué viene ahora: por la mañana, para el cole y antes de dormir</p>
               </div>
             </div>
 
@@ -379,26 +379,26 @@ export default function AyudaPage() {
               <GuideStepCard
                 stepNumber={1}
                 actor="parent"
-                title="Crear una Nueva Rutina"
-                description="Desde tu panel de control, accede a 'Rutinas' y haz clic en '+ Nueva rutina'."
+                title="Crear una rutina"
+                description="En tu panel, ve a «Rutinas» y pulsa «+ Nueva»."
                 details={[
-                  'Asigna un título comprensible (ej. "Rutina de Mañana", "Preparar la Mochila", "Hora de Dormir").',
-                  'Selecciona qué hijo o hijos seguirán esta rutina mediante el selector múltiple.',
-                  'Añade los pasos ordenados con pictogramas claros y tiempos estimados amables.',
+                  'Ponle un nombre que entienda (por ejemplo, «Por la mañana», «Preparar la mochila» o «Antes de dormir»).',
+                  'Elige para qué hijo es, o para toda la familia.',
+                  'Añade los pasos en orden, cortos y claros.',
                 ]}
               />
 
               <GuideStepCard
                 stepNumber={2}
                 actor="child"
-                title="Seguimiento Visual en el Dispositivo del Niño"
-                description="El niño verá su rutina de hoy en la pantalla de inicio con tarjetas grandes y claras."
+                title="Lo que ve vuestro hijo"
+                description="Ve sus rutinas de hoy con tarjetas grandes."
                 details={[
-                  'Puede marcar cada paso conforme lo completa con un toque suave.',
-                  'Las animaciones son pausadas y sin fuegos artificiales abrumadores.',
-                  'Cada paso completado suma puntos de constancia y bienestar emocional.',
+                  'Marca cada paso cuando lo hace.',
+                  'Las animaciones son suaves y se pueden quitar.',
+                  'Al terminar la rutina gana Sparks ✦ y su mundo crece.',
                 ]}
-                tip="Si el niño necesita pausar la rutina para regularse, puede hacerlo sin prisas. No hay temporizadores agresivos con sonidos de alarma."
+                tip="Si necesita parar para calmarse, puede hacerlo. No hay cuentas atrás ni alarmas."
               />
             </div>
           </section>
@@ -413,34 +413,60 @@ export default function AyudaPage() {
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold text-stone-800">
-                  6. Objetivos y Desintegrador de Metas con IA
+                  6. Objetivos: crearlos juntos y no dejarlos a medias
                 </h2>
-                <p className="text-xs text-stone-500">Transformar tareas abrumadoras en micropasos digeribles</p>
+                <p className="text-xs text-stone-500">Metas grandes en pasos pequeños, sin prisas</p>
               </div>
             </div>
 
             <div className="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-soft space-y-4">
               <p className="text-sm text-stone-700 leading-relaxed">
-                Para una mente neurodivergente, una meta como <em>&ldquo;Ordenar la habitación&rdquo;</em> o <em>&ldquo;Estudiar para el examen de cono&rdquo;</em> puede provocar parálisis por sobrecarga ejecutiva. El <strong>Desintegrador de Metas de Lumi</strong> resuelve esto de forma brillante:
+                &ldquo;Ordenar la habitación&rdquo; puede ser demasiado de golpe. Por eso cada objetivo se parte en pasos pequeños
+                y se avanza de uno en uno. Lumi puede proponer los pasos y vosotros los cambiáis como queráis.
               </p>
 
               <div className="space-y-3">
                 <GuideStepCard
                   stepNumber={1}
-                  actor="both"
-                  title="Definir el Gran Objetivo"
-                  description="En la sección 'Objetivos', pulsa '+ Nuevo objetivo' e introduce la meta global."
+                  actor="child"
+                  title="El niño lo crea solo"
+                  description="Desde su pantalla escribe lo que quiere conseguir, pide ideas a Lumi o elige una de la lista. Si el objetivo suma pocas Sparks ✦, empieza al momento."
+                  details={['Vosotros decidís el límite en Objetivos → «Objetivos que pueden empezar solos». Si lo ponéis en «Siempre con nosotros», todo pasa por vosotros.']}
                 />
                 <GuideStepCard
                   stepNumber={2}
+                  actor="both"
+                  title="Lo veis juntos"
+                  description="Si pasa del límite, os llega como propuesta. Podéis aprobarlo, ajustar pasos y Sparks, o dejarlo para otro momento."
+                />
+                <GuideStepCard
+                  stepNumber={3}
                   actor="parent"
-                  title="Desintegración Inteligente en 2 a 6 Micropasos"
-                  description="Pulsa el botón 'Desintegrar con Lumi'. Nuestro motor pedagógico analiza la meta y la divide en pequeños pasos lógicos y manejables."
+                  title="Se lo proponéis vosotros"
+                  description="Al crear un objetivo, marca «Que lo vea antes de empezar». En su pantalla podrá aceptarlo, cambiar algún paso o decir «ahora no»."
+                />
+                <GuideStepCard
+                  stepNumber={4}
+                  actor="both"
+                  title="Si se atasca, se habla"
+                  description="Cuando un objetivo lleva 3 días sin avanzar, Lumi le pregunta cómo lo ve: lo hago hoy, me cuesta, quiero ayuda o mejor otro momento."
                   details={[
-                    'Ejemplo: 1) Recoger la ropa del suelo. 2) Colocar los libros en la mesa. 3) Guardar los juguetes en el baúl.',
-                    'Puedes editar, añadir o suprimir pasos antes de confirmar la aventura.',
+                    'Si le cuesta, Lumi le propone partir el paso en trocitos.',
+                    'En vuestro panel aparece en «Necesitan un empujón»: podéis mandarle un ánimo (se lo dice Lumi), hacer el paso más pequeño o pausarlo.',
+                    'Pausar nunca es fallar: el objetivo se queda guardado y se retoma cuando queráis.',
                   ]}
-                  tip="La anonimización Zero-PII se aplica automáticamente: ningún nombre ni dato sensible viaja al servidor de IA."
+                  tip="Antes de pedir pasos a la IA se quitan el nombre del niño y cualquier dato personal."
+                />
+                <GuideStepCard
+                  stepNumber={5}
+                  actor="both"
+                  title="Retos en familia"
+                  description="Para cosas de todos, como dejar la casa lista o cocinar juntos. Los creáis en Panel → Retos, decidís cuántas aportaciones hacen falta y cuántas Sparks ✦ se ganan."
+                  details={[
+                    'Cualquiera de la familia aporta con «He aportado algo» y puede contar qué ha hecho.',
+                    'Cada aportación de un peque suma Sparks ✦, y al terminar el reto todos los peques reciben el premio.',
+                    'Se ve el avance de todos juntos y quién ha aportado, pero no cuántas veces lo ha hecho cada uno: no es una competición.',
+                  ]}
                 />
               </div>
             </div>
@@ -456,45 +482,45 @@ export default function AyudaPage() {
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold text-stone-800">
-                  7. Sparks ✦ y el Catálogo de Premios
+                  7. Sparks ✦ y premios
                 </h2>
-                <p className="text-xs text-stone-500">Motivación positiva acordada en familia sin chantajes</p>
+                <p className="text-xs text-stone-500">Premios que decidís en familia</p>
               </div>
             </div>
 
             <div className="space-y-3">
               <div className="p-4 bg-amber-50/70 border border-amber-200/80 rounded-2xl text-xs text-amber-900">
-                <strong>✦ Denominación Oficial:</strong> La moneda de MIRATEA se denomina SIEMPRE <strong>Sparks</strong> (o <strong>Sparks ✦</strong>). No empleamos términos genéricos como &ldquo;chispas&rdquo; ni &ldquo;monedas&rdquo;.
+                <strong>✦ Las Sparks ✦</strong> son lo que se gana en MIRATEA al hacer rutinas, pasos de objetivos, retos en familia o al contar cómo está.
               </div>
 
               <GuideStepCard
                 stepNumber={1}
                 actor="child"
-                title="El Menor Propone un Deseo o Premio"
-                description="Desde su catálogo de recompensas, el niño puede seleccionar un premio propuesto o añadir una idea propia."
+                title="Vuestro hijo pide un premio"
+                description="Desde su pantalla puede elegir uno de vuestros premios o pedir algo nuevo."
                 details={[
-                  'Puede ser un premio tangible (ej. un libro de dinosaurios) o una actividad compartida (ej. ir al cine con papá, tarde de repostería).',
-                  'El niño puede sugerir una estimación de Sparks opcional.',
+                  'Puede ser algo (un libro de dinosaurios) o un plan juntos (ir al cine, hacer un bizcocho).',
+                  'Si quiere, dice cuántas Sparks ✦ cree que vale.',
                 ]}
               />
 
               <GuideStepCard
                 stepNumber={2}
                 actor="parent"
-                title="Aprobación Parental en 1-Clic con PIN"
-                description="La propuesta llega directamente al panel del adulto en /dashboard/rewards."
+                title="Vosotros lo aprobáis"
+                description="Os llega a «Premios» en el panel."
                 details={[
-                  'El padre o madre revisa la solicitud y asigna el valor exacto en Sparks en un modal de 1-clic.',
-                  'No es necesario borrar ni recrear el premio: todo se gestiona de forma fluida.',
-                  'La acción se autoriza mediante el PIN parental para evitar manipulaciones no supervisadas.',
+                  'Decidís cuántas Sparks ✦ cuesta y lo aprobáis.',
+                  'Podéis guardarlo como premio para otras veces.',
+                  'Se confirma con vuestro PIN, para que solo lo aprobéis vosotros.',
                 ]}
               />
 
               <GuideStepCard
                 stepNumber={3}
                 actor="child"
-                title="Canje Alegre de Sparks"
-                description="A medida que completa sus rutinas y metas, el niño acumula Sparks ✦ en su saldo. Al alcanzar el valor, desbloquea su premio con una celebración afirmativa."
+                title="Lo canjea"
+                description="Cuando tiene las Sparks ✦ suficientes, lo canjea y lo celebráis."
               />
             </div>
           </section>
@@ -509,9 +535,9 @@ export default function AyudaPage() {
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold text-stone-800">
-                  8. Rincón de Calma y Salud Emocional
+                  8. Rincón de Calma y «Cómo estoy»
                 </h2>
-                <p className="text-xs text-stone-500">Herramientas de autorregulación sensorial y registro evolutivo</p>
+                <p className="text-xs text-stone-500">Para calmarse y para contar cómo se siente</p>
               </div>
             </div>
 
@@ -520,10 +546,10 @@ export default function AyudaPage() {
                 <div className="p-4 rounded-2xl bg-teal-50/50 border border-teal-200/60 space-y-2">
                   <div className="flex items-center gap-2 text-teal-800 font-bold text-sm">
                     <span>🫁</span>
-                    <span>Box Breathing (4-4-4-4)</span>
+                    <span>Respirar en cuadrado (4-4-4-4)</span>
                   </div>
                   <p className="text-xs text-stone-600 leading-relaxed">
-                    Dinámica de respiración cuadrada guiada visualmente: 4s inhalar, 4s retener, 4s exhalar, 4s reposar. Acompañada de ondas armónicas a 432Hz sintetizadas directamente por el navegador mediante la Web Audio API.
+                    Un círculo le guía: 4 segundos coger aire, 4 aguantar, 4 soltar y 4 descansar. Tiene un sonido suave que se puede quitar.
                   </p>
                 </div>
 
@@ -533,15 +559,15 @@ export default function AyudaPage() {
                     <span>Registro &ldquo;Cómo estoy&rdquo;</span>
                   </div>
                   <p className="text-xs text-stone-600 leading-relaxed">
-                    Check-in emocional diario: el menor registra su nivel de energía y su emoción actual, junto a factores desencadenantes (ruido, cansancio, cambios imprevistos) de forma cualitativa y sin juicios de valor.
+                    Cuenta cuánta energía tiene, cómo se siente y, si quiere, una palabra o una nota. No hay respuestas buenas ni malas.
                   </p>
                 </div>
               </div>
 
               <div className="p-4 bg-stone-50 rounded-2xl border border-stone-200 text-xs text-stone-600 space-y-1.5">
-                <strong className="text-stone-800 block text-sm">✦ Informes para Terapeutas y Profesionales:</strong>
+                <strong className="text-stone-800 block text-sm">✦ Informes para consulta:</strong>
                 <p>
-                  Desde el panel parental puedes exportar resúmenes semanales y mensuales en formato <strong>PDF oficial, CSV y JSON</strong>, listos para compartir en consultas de psicología, neuropediatría o terapia ocupacional.
+                  Desde la ficha de cada hijo podéis descargar un <strong>informe en PDF</strong> de cómo ha estado, para llevarlo a psicología, neuropediatría o terapia ocupacional.
                 </p>
               </div>
             </div>
@@ -557,9 +583,9 @@ export default function AyudaPage() {
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold text-stone-800">
-                  9. Seguridad, PIN Parental y Privacidad Zero-PII
+                  9. Seguridad y privacidad
                 </h2>
-                <p className="text-xs text-stone-500">Blindaje de datos de menores y control exclusivo de los adultos</p>
+                <p className="text-xs text-stone-500">Los datos de vuestros hijos, protegidos</p>
               </div>
             </div>
 
@@ -570,9 +596,9 @@ export default function AyudaPage() {
                     <Lock className="w-4 h-4" />
                   </div>
                   <div className="text-xs text-stone-600 space-y-1">
-                    <strong className="text-stone-800 text-sm block">El PIN Parental de 4 Dígitos</strong>
+                    <strong className="text-stone-800 text-sm block">El PIN de padres</strong>
                     <p>
-                      El PIN actúa como candado frente a acciones sensibles: generar invitaciones para nuevos miembros, aprobar premios con Sparks y descargar informes médicos. Nunca se muestra en pantalla y puedes cambiarlo desde la sección Familia.
+                      Son 4 números que protegen lo delicado: crear códigos de invitación, aprobar premios y descargar informes. No se ve en pantalla y lo podéis cambiar en «Familia».
                     </p>
                   </div>
                 </div>
@@ -582,9 +608,9 @@ export default function AyudaPage() {
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                   <div className="text-xs text-stone-600 space-y-1">
-                    <strong className="text-stone-800 text-sm block">Arquitectura Zero-PII</strong>
+                    <strong className="text-stone-800 text-sm block">Nada que le identifique llega a la IA</strong>
                     <p>
-                      Los nombres reales de los menores nunca viajan a modelos de lenguaje o servidores externos. Nuestro filtro de sanitización <code>PiiSanitizer</code> enmascara cualquier dato identificativo antes de cualquier llamada externa.
+                      Antes de pedir nada a la IA quitamos su nombre y los datos de la familia, y los cambiamos por marcadores. Su nombre real no sale de MIRATEA.
                     </p>
                   </div>
                 </div>
@@ -602,29 +628,29 @@ export default function AyudaPage() {
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold text-stone-800">
-                  10. Accesibilidad Sensorial Adaptada
+                  10. Accesibilidad
                 </h2>
-                <p className="text-xs text-stone-500">Opciones unificadas en la Pestaña de Ajustes (Tab 5 / Perfil)</p>
+                <p className="text-xs text-stone-500">Todo está en la pestaña de Ajustes</p>
               </div>
             </div>
 
             <div className="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-soft space-y-4">
               <p className="text-sm text-stone-700 leading-relaxed">
-                Para mantener las cabeceras limpias y no sobrecargar la vista del niño, todas las opciones de accesibilidad se concentran en la <strong>Pestaña de Ajustes (Tab 5 / Perfil)</strong>:
+                Para no llenar la pantalla de botones, estas opciones están juntas en la <strong>pestaña de Ajustes</strong> de vuestro hijo:
               </p>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-1.5">
-                  <strong className="text-stone-800 text-xs block uppercase">Tipografía OpenDyslexic</strong>
+                  <strong className="text-stone-800 text-xs block uppercase">Letra OpenDyslexic</strong>
                   <p className="text-xs text-stone-600 leading-relaxed">
-                    Facilita la lectura a niños y adultos con dislexia o dificultades de discriminación de caracteres aumentando el peso en la base de cada letra.
+                    Una letra con la base más gruesa, que ayuda a leer a quien tiene dislexia o confunde letras.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-1.5">
-                  <strong className="text-stone-800 text-xs block uppercase">Menos Efectos y Animaciones</strong>
+                  <strong className="text-stone-800 text-xs block uppercase">Menos movimiento</strong>
                   <p className="text-xs text-stone-600 leading-relaxed">
-                    Desactiva transiciones y movimientos flotantes para usuarios con sensibilidad visual o vestibular, reduciendo estímulos innecesarios.
+                    Quita animaciones y movimientos para quien se cansa o se marea con ellos.
                   </p>
                 </div>
               </div>
@@ -641,7 +667,7 @@ export default function AyudaPage() {
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold text-stone-800">
-                  11. Preguntas Frecuentes (FAQ)
+                  11. Preguntas frecuentes
                 </h2>
                 <p className="text-xs text-stone-500">Respuestas directas a las dudas habituales de las familias</p>
               </div>
@@ -658,15 +684,15 @@ export default function AyudaPage() {
               <MessageSquare className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">¿Tienes alguna duda no resuelta en la guía?</h3>
+              <h3 className="text-lg font-bold text-white">¿Os queda alguna duda?</h3>
               <p className="text-xs sm:text-sm text-teal-200/90">
-                Estamos aquí para acompañar a tu familia en cada paso del camino.
+                Si algo no queda claro, escribidnos.
               </p>
             </div>
           </div>
 
           <p className="text-xs sm:text-sm text-teal-100 leading-relaxed">
-            Si encuentras alguna dificultad con los códigos de invitación, tienes una sugerencia pedagógica o necesitas soporte directo, puedes escribirnos libremente.
+            Si tenéis problemas con los códigos, una idea o cualquier duda, os contesta una persona.
           </p>
 
           <div className="flex flex-wrap gap-3 pt-2">
@@ -674,7 +700,7 @@ export default function AyudaPage() {
               href="mailto:xavi@miratea.es?subject=Soporte%20Familia%20MIRATEA"
               className="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-2"
             >
-              <span>Escribir a Soporte (xavi@miratea.es)</span>
+              <span>Escribir a xavi@miratea.es</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <Link

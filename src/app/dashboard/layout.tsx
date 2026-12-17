@@ -11,6 +11,7 @@ const NAV = [
   { href: '/dashboard',          label: 'Inicio',      icon: '⌂' },
   { href: '/dashboard/routines', label: 'Rutinas',     icon: '◎' },
   { href: '/dashboard/goals',    label: 'Objetivos',   icon: '◈' },
+  { href: '/dashboard/challenges', label: 'Retos',     icon: '❖' },
   { href: '/dashboard/rewards',  label: 'Premios',     icon: '☆' },
   { href: '/dashboard/family',   label: 'Familia',     icon: '♡' },
 ];
@@ -75,7 +76,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
       {/* Bottom nav */}
       <nav
-        className="bg-white border-t border-stone-100 px-4 py-2 sticky bottom-0"
+        className="bg-white border-t border-stone-100 px-2 sm:px-4 py-2 sticky bottom-0"
         aria-label="Navegación principal"
       >
         <div className="flex justify-around max-w-md mx-auto">
@@ -86,7 +87,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'flex flex-col items-center gap-0.5 px-3 py-2 rounded-2xl transition-all',
+                  'flex flex-col items-center gap-0.5 px-1.5 sm:px-3 py-2 rounded-2xl transition-all min-w-0',
                   active
                     ? 'text-bloom-600 bg-bloom-50'
                     : 'text-stone-400 hover:text-stone-600'
@@ -94,7 +95,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 aria-current={active ? 'page' : undefined}
               >
                 <span className="text-lg" aria-hidden="true">{item.icon}</span>
-                <span className="text-xs font-medium">{item.label}</span>
+                <span className="text-[11px] sm:text-xs font-medium">{item.label}</span>
               </Link>
             );
           })}

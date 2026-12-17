@@ -115,11 +115,14 @@ A diferencia de las aplicaciones de productividad tradicionales o herramientas g
 
 ## Tono de voz
 
-El tono de **MIRATEA** se define en 4 pilares:
-1. **Calmado y Sereno**: Transmite paz, sin alarmismos ni signos de exclamación excesivos.
-2. **Respetuoso y Adulto**: Dirigido a familias y profesionales con madurez; y a los niños con calidez sin infantilismo condescendiente.
-3. **Claro y Directo**: Explicaciones sencillas, sin jerga médica incomprensible ni tecnicismos vacíos.
-4. **Empoderador y Positivo**: Enfocado en lo que se suma y en los pequeños logros diarios (*chispas*).
+**MIRATEA habla como una persona tranquila de la familia:** frases cortas, palabras de casa y nada de grandes discursos.
+
+1. **Calma**: sin prisa, sin alarmas y con pocas exclamaciones.
+2. **Respeto**: de adulto a adulto con las familias; con calidez y sin infantilizar con los niños.
+3. **Claridad**: qué pasa y qué puedes hacer, sin jerga médica ni técnica.
+4. **Lo que suma**: contamos lo que se ha hecho y celebramos los pequeños logros (*Sparks ✦*), nunca lo que falta como reproche.
+
+Las reglas completas, con ejemplos de antes y después, están en [`docs/GUIA_DE_VOZ.md`](./GUIA_DE_VOZ.md).
 
 ---
 
@@ -149,7 +152,7 @@ El tono de **MIRATEA** se define en 4 pilares:
 ```text
 ■ Deep Slate (Sky-900 / #1B3A52)  → Estructura, autoridad, confianza y navegación.
 ■ Sky Accent (Sky-500 / #3081AB)   → Interacciones primarias, claridad y foco.
-■ Warm Bloom (Bloom-500 / #DF6B28) → Celebración de chispas, energía y calidez humana.
+■ Warm Bloom (Bloom-500 / #DF6B28) → Celebración de Sparks ✦, energía y calidez humana.
 ■ Tranquil Moss (Moss-500 / #748B52) → Avance, equilibrio emocional, autorregulación y naturaleza.
 ■ Gentle Lavender (Lavender-500 / #8E6DBC) → Armonía sensorial, rincón de calma e introspección.
 ■ Soft Stone (Stone-50 / #FAF9F7)  → Fondo sordo, descanso visual y neutro acogedor (se muestra con borde contrastante sobre lienzo oscuro).

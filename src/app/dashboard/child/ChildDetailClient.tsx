@@ -39,7 +39,7 @@ const TREND_CONFIG = {
 const VALUE_LABELS: Record<ValueDimensionId, string> = {
   autonomy: 'Autonomía',
   empathy: 'Empatía',
-  regulation: 'Regulación Emocional',
+  regulation: 'Calma y emociones',
   connection: 'Constancia',
   courage: 'Valentía',
   curiosity: 'Creatividad',
@@ -55,7 +55,7 @@ const VALUE_COLORS: Record<ValueDimensionId, 'moss' | 'sky' | 'lavender' | 'bloo
 };
 
 function getWorldPhase(score: number): { phase: 'seed' | 'sprout' | 'bloom'; label: string; icon: string } {
-  if (score >= 100) return { phase: 'bloom', label: 'Esplendor', icon: '🌸' };
+  if (score >= 100) return { phase: 'bloom', label: 'Flor', icon: '🌸' };
   if (score >= 31) return { phase: 'sprout', label: 'Brote', icon: '🌱' };
   return { phase: 'seed', label: 'Semilla', icon: '🌰' };
 }
@@ -70,7 +70,7 @@ export default function ChildDetailClient() {
 
   const [pinModalOpen, setPinModalOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
-  const [pinActionTitle, setPinActionTitle] = useState('Confirmación Parental Requerida');
+  const [pinActionTitle, setPinActionTitle] = useState('Confirma con tu PIN');
 
   const triggerProtectedAction = (title: string, action: () => void) => {
     setPinActionTitle(title);
@@ -130,8 +130,8 @@ export default function ChildDetailClient() {
       await Promise.resolve();
       setSparkBalance(19);
       setActivities([
-        { id: '1', delta: 5, source_type: 'routine_complete', note: 'Routine: Noche', created_at: new Date().toISOString() },
-        { id: '2', delta: 5, source_type: 'routine_complete', note: 'Routine: Rutina de la mañana', created_at: new Date(Date.now() - 12 * 3600 * 1000).toISOString() },
+        { id: '1', delta: 5, source_type: 'routine_complete', note: 'Rutina: Noche', created_at: new Date().toISOString() },
+        { id: '2', delta: 5, source_type: 'routine_complete', note: 'Rutina de la mañana', created_at: new Date(Date.now() - 12 * 3600 * 1000).toISOString() },
         { id: '3', delta: -10, source_type: 'redemption', note: 'Canjeado: 30 min de pantalla extra', created_at: new Date(Date.now() - 24 * 3600 * 1000).toISOString() },
       ]);
     }
@@ -229,10 +229,10 @@ export default function ChildDetailClient() {
         p_child_id: childId,
         p_delta: awardAmount,
         p_source_type: 'parent_bonus',
-        p_note: awardNote.trim() || 'Premio de papá/mamá'
+        p_note: awardNote.trim() || 'De tu familia'
       });
       if (error) {
-        alert('No se han podido dar las Sparks ✦: ' + error.message);
+        alert('No se han podido dar las Sparks ✦. Prueba otra vez en un momento.');
       } else {
         setAwardNote('');
         setShowAwardForm(false);
@@ -263,12 +263,12 @@ export default function ChildDetailClient() {
         p_note: `Canjeado: ${rewardTitle}`
       });
       if (error) {
-        alert('Error al canjear recompensa: ' + error.message);
+        alert('No se ha podido canjear. Prueba otra vez en un momento.');
       } else {
         fetchBalanceAndLedger();
       }
     } else {
-      alert(`¡Éxito! Has canjeado "${rewardTitle}" para ${child?.display_name}`);
+      alert(`Hecho: «${rewardTitle}» canjeado para ${child?.display_name}.`);
     }
     setSubmittingAction(false);
   }
@@ -279,7 +279,7 @@ export default function ChildDetailClient() {
     if (status === 'approved') {
       // Deduct sparks for approved requests
       if (sparkBalance < cost) {
-        alert('El niño no tiene suficientes Sparks para este premio. Puedes darle Sparks ✦ primero.');
+        alert('Todavía no tiene Sparks ✦ suficientes para este premio.');
         setSubmittingAction(false);
         return;
       }
@@ -299,11 +299,11 @@ export default function ChildDetailClient() {
 
     const res = await rewardsAdapter.updateRewardRequestStatus(requestId, status);
     if (res.ok) {
-      alert(status === 'approved' ? '¡Propuesta aprobada y cobrada con éxito!' : 'Propuesta rechazada.');
+      alert(status === 'approved' ? 'Aprobado. Ya se han descontado las Sparks ✦.' : 'Petición rechazada.');
       fetchBalanceAndLedger();
       fetchPendingRequests();
     } else {
-      alert('Error al actualizar propuesta: ' + res.error.message);
+      alert('No se ha podido guardar. Prueba otra vez en un momento.');
     }
     setSubmittingAction(false);
   }
@@ -324,13 +324,13 @@ export default function ChildDetailClient() {
     setSubmittingBadge(false);
 
     if (res.ok) {
-      alert(`¡Insignia de ${VALUE_LABELS[badgeDimension]} otorgada con éxito!`);
+      alert(`Insignia de ${VALUE_LABELS[badgeDimension]} dada. La verá la próxima vez que entre.`);
       setBadgeNote('');
       setShowBadgeForm(false);
       fetchProgressionData();
       fetchBalanceAndLedger(); // Score increases balance/sparks logs
     } else {
-      alert('Error al otorgar insignia: ' + res.error.message);
+      alert('No se ha podido dar la insignia. Prueba otra vez en un momento.');
     }
   }
 
@@ -341,11 +341,11 @@ export default function ChildDetailClient() {
     if (action === 'approve') {
       const res = await goalsAdapter.updateGoal(goalId, { status: 'active' });
       if (res.ok) {
-        alert('¡Objetivo aprobado y activado con éxito!');
+        alert('Objetivo aprobado. Ya puede empezar.');
         const refreshed = await goalsAdapter.getGoals(childId);
         if (refreshed.ok) setGoals(refreshed.data);
       } else {
-        alert('Error al aprobar objetivo: ' + res.error.message);
+        alert('No se ha podido aprobar. Prueba otra vez en un momento.');
       }
     } else {
       const res = await goalsAdapter.updateGoal(goalId, { status: 'archived' });
@@ -354,7 +354,7 @@ export default function ChildDetailClient() {
         const refreshed = await goalsAdapter.getGoals(childId);
         if (refreshed.ok) setGoals(refreshed.data);
       } else {
-        alert('Error al rechazar objetivo: ' + res.error.message);
+        alert('No se ha podido rechazar. Prueba otra vez en un momento.');
       }
     }
     setApprovingGoalId(null);
@@ -379,7 +379,7 @@ export default function ChildDetailClient() {
             variant="ghost"
             size="sm"
             onClick={() => {
-              triggerProtectedAction('Exportar Informe Clínico PDF', () => {
+              triggerProtectedAction('Descargar el informe en PDF', () => {
                 generateEmotionalReportPrintout({
                   child,
                   familyName: family?.name || 'Familia',
@@ -430,7 +430,7 @@ export default function ChildDetailClient() {
                           size="sm"
                           disabled={submittingAction}
                           onClick={() => {
-                            triggerProtectedAction('Rechazar Recompensa', () => {
+                            triggerProtectedAction('Rechazar la petición', () => {
                               handleRequestStatus(req.id, 'rejected', cost, req.title);
                             });
                           }}
@@ -443,13 +443,13 @@ export default function ChildDetailClient() {
                           size="sm"
                           disabled={submittingAction || !canAfford}
                           onClick={() => {
-                            triggerProtectedAction('Aprobar Recompensa', () => {
+                            triggerProtectedAction('Aprobar el premio', () => {
                               handleRequestStatus(req.id, 'approved', cost, req.title);
                             });
                           }}
                           className="bg-amber-500 hover:bg-amber-600 font-bold text-white shadow-soft"
                         >
-                          {canAfford ? 'Aprobar y Cobrar' : 'Faltan Sparks'}
+                          {canAfford ? 'Aprobar' : 'Faltan Sparks ✦'}
                         </Button>
                       </div>
                     </div>
@@ -517,7 +517,7 @@ export default function ChildDetailClient() {
                         onClick={() => handleGoalApproval(goal.id, 'approve')}
                         className="bg-indigo-600 hover:bg-indigo-700 font-bold text-white shadow-soft"
                       >
-                        Aprobar y Activar
+                        Aprobar
                       </Button>
                     </div>
                   </div>
@@ -601,7 +601,7 @@ export default function ChildDetailClient() {
                   onClick={() => setShowBadgeForm(!showBadgeForm)}
                   className="w-full text-xs font-bold"
                 >
-                  {showBadgeForm ? 'Cerrar Formulario' : '🎖️ Otorgar Nueva Insignia (Afirmación)'}
+                  {showBadgeForm ? 'Cerrar' : '🎖️ Darle una insignia'}
                 </Button>
               </div>
 
@@ -658,7 +658,7 @@ export default function ChildDetailClient() {
                     onClick={handleAwardBadge}
                     className="w-full font-bold text-xs"
                   >
-                    Confirmar y Otorgar Insignia 🎖️
+                    Dar insignia 🎖️
                   </Button>
                 </div>
               )}
@@ -752,7 +752,7 @@ export default function ChildDetailClient() {
                     onClick={handleAwardSparks}
                     className="w-full mt-1"
                   >
-                    Confirmar y Otorgar ✦
+                    Dar Sparks ✦
                   </Button>
                 </div>
               )}
@@ -783,7 +783,7 @@ export default function ChildDetailClient() {
                     })}
                     {rewards.length === 0 && (
                       <p className="text-stone-400 text-center py-4 text-xs italic">
-                        No hay recompensas configuradas. Ve al menú Recompensas para crearlas.
+                        Todavía no hay premios. Podéis crearlos en Premios.
                       </p>
                     )}
                   </div>
@@ -811,7 +811,7 @@ export default function ChildDetailClient() {
                     <div key={act.id} className="flex items-center justify-between py-2 border-b border-stone-100 last:border-0 text-xs">
                       <div className="flex flex-col gap-0.5">
                         <span className="font-medium text-stone-700">
-                          {act.note || (act.source_type === 'routine_complete' ? 'Rutina completada' : 'Ajuste de Sparks ✦')}
+                          {act.note || (act.source_type === 'routine_complete' ? 'Rutina completada' : 'Sparks ✦')}
                         </span>
                         <span className="text-[10px] text-stone-400">{dateLabel}</span>
                       </div>

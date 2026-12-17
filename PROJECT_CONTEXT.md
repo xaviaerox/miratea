@@ -13,11 +13,11 @@
   2. **Niños y Menores**: Entorno lúdico y tranquilo con apoyo de la mascota inmutable *Lumi*.
   3. **Profesionales y Terapeutas**: Seguimiento clínico, análisis de evolución y exportación de informes.
   4. **Administración de Centros (Roadmap v2.0)**: Gobernanza, gestión de permisos y roles sociosanitarios en red.
-* **Estado del proyecto**: Producción / Security Hardening & Parent PIN Release v1.7.0.
-* **Nivel de madurez**: Alto (10/10) — 100% verificado sin errores TypeScript, 0 warnings ESLint, 180/180 tests pasando (36 test files), auditoría de seguridad de Supabase del 2026-12-08, Dominio canónico oficial `miratea.es` integrado con GitHub Pages, CNAME permanente y rutas raíz (`/`).
+* **Estado del proyecto**: Producción / Human Voice Release v1.10.0.
+* **Nivel de madurez**: Alto (10/10) — 100% verificado sin errores TypeScript, 0 warnings ESLint, 202/202 tests pasando (38 test files), auditoría de seguridad de Supabase del 2026-12-08, Dominio canónico oficial `miratea.es` integrado con GitHub Pages, CNAME permanente y rutas raíz (`/`).
 * **Dominio de Producción**: `https://miratea.es` (Apex y `www.miratea.es` sincronizados con DNS de IONOS).
 * **Repositorio**: `xaviaerox/miratea-app` (Ruta local: `c:\Users\Xaviaerox\Documents\GitHub\mira-app`).
-* **Versión actual**: `1.7.0` (Security Hardening & Parent PIN Release v1.7.0).
+* **Versión actual**: `1.10.0` (Human Voice Release v1.10.0).
 * **Última actualización**: 2026-12-08.
 
 ---
@@ -298,6 +298,8 @@ IMAP_PASS=tu-password-seguro
 
 * **Row Level Security (RLS)**: En Supabase Postgres, todas las tablas imponen aislamiento estricto por `family_id`.
 * **Funciones SECURITY DEFINER (v1.7.0)**: todas las funciones de `public` tienen `search_path` fijo. `anon` solo puede ejecutar `get_family_count`, `create_family_with_parent`, `join_family_with_invite` (solo para cuentas recién creadas y sin perfil) y las funciones auxiliares de RLS. `award_sparks` solo lo usan padres de la misma familia (un niño solo puede gastar sus propias Sparks ✦), `get_family_snapshot` solo el propio usuario y `process_offline_entry` solo entradas propias. `spark_balances` y `emotional_weekly_summary` son vistas `security_invoker` que respetan el RLS.
+* **Objetivos: quién puede escribir qué (v1.8.0)**: el trigger `guard_child_goal_writes` impide que un niño cree objetivos activos por su cuenta, añada pasos a objetivos ya aprobados, cambie las Sparks ✦ de sus pasos o complete pasos de una propuesta sin aprobar. El niño crea objetivos solo con `create_child_goal` (1–8 pasos, 1–10 Sparks por paso), que lo arranca si el total no supera el límite de la familia (`families.settings.child_goal_spark_limit`, 15 por defecto, 0 = siempre pasa por los padres). `goal_encouragements` solo lo escriben padres de la familia.
+* **Retos en familia (v1.9.0)**: `family_challenges` y `family_challenge_contributions` solo tienen políticas de lectura para la familia; toda escritura pasa por `create_family_challenge` / `archive_family_challenge` (solo padres) y `contribute_to_family_challenge` (cualquier miembro, máx. 5 al día por reto). Las Sparks ✦ (`source_type = 'family_challenge'`) las reparte el servidor.
 * **Regla para nuevas funciones**: Supabase concede EXECUTE a `anon` por defecto. Toda función nueva debe revocar `anon` explícitamente si no es necesaria antes de iniciar sesión.
 * **Sanitización Pre-LLM**: Ninguna API externa recibe datos identificativos personales.
 * **Protección CSRF y Rate Limiting**: Limitación de peticiones por ventana deslizante en endpoints clave.
@@ -629,6 +631,27 @@ NEXT_PUBLIC_POSTHOG_PRODUCT_EVENTS=false
   - Reglas nuevas para agentes en `CLAUDE.md` y `AGENTS.md` (despliegue estático, seguridad en Supabase, migraciones sincronizadas) e instrucciones del Project en `docs/PROJECT_INSTRUCTIONS.md`.
   - Lenguaje: moneda unificada como Sparks ✦ (se eliminan "estrellas" y "Chispas de esfuerzo") y textos de la landing y de la app sin urgencia ni presión.
   - Suite de tests: 180/180 en 36 archivos (nuevos tests de entrega única del regalo, de `callAi` y del token de tráfico). SW en `miratea-v1.7.0`.
+* **Fase 16 (Goal Follow-up & Co-creation v1.8.0)** — 2026-12-17:
+  - Problema: 5 de 5 objetivos activos llevaban más de 3 días sin avanzar y nadie se enteraba (la detección usaba `updated_at` y solo la veía Lumi).
+  - Seguimiento real: `goals.last_progress_at` (se actualiza al completar un paso). A los 3 días sin avance (`STALL_DAYS`, `src/lib/goals/goalFollowUp.ts`) Lumi pregunta al niño: «lo hago hoy», «me cuesta», «quiero ayuda» o «mejor otro momento» (pausa amable, `paused_reason = child_rest`). «Me cuesta» ofrece partir el paso en trocitos (`split_goal_step`, IA con alternativa local).
+  - El niño siempre ve cuánto le queda: «Te quedan 2 pasos y 10 Sparks ✦ para terminarlo».
+  - Panel de padres (`/dashboard/goals`) por secciones: «Necesitan un empujón» (mandar un ánimo que entrega Lumi, partir el paso, pausar), propuestas del niño, propuestas esperando al niño, en marcha, en pausa y conseguidos. Límite de autonomía configurable.
+  - Co-creación: el niño puede crear objetivos solo (con ideas de Lumi o plantillas); los padres pueden proponerle uno («Que lo vea antes de empezar») y el niño lo acepta, lo cambia o dice «ahora no».
+  - Migración `20261217120220_goal_followup.sql` (aplicada en producción): columnas `last_progress_at`, `origin`, `paused_reason`, `child_checkin`; tabla `goal_encouragements`; RPCs `create_child_goal`, `goal_child_checkin`, `set_goal_paused`, `split_goal_step`, `respond_goal_proposal`, `take_goal_encouragements`, `child_goal_spark_limit`.
+  - Centro de ayuda (sección 6) reescrito con el nuevo flujo.
+  - Suite de tests: 192/192 en 37 archivos (nuevo `goalFollowUp.test.ts`). SW en `miratea-v1.8.0`.
+* **Fase 17 (Family Challenges v1.9.0)** — 2026-12-17:
+  - Retos comunes que crean los padres y a los que aporta toda la familia (`/dashboard/challenges` y pestaña Objetivo del niño). Componentes en `src/components/challenges/`, reglas y textos en `src/lib/challenges/challengeLogic.ts`, adaptadores `Static`/`Supabase` en `src/lib/challenges/adapters/`.
+  - Sin competición: avance común, historial de quién ha aportado, ningún recuento por persona.
+  - Sparks ✦ por aportación (0–5) para los niños y premio compartido (0–30) para cada niño al completar.
+  - Migración `20261217121913_family_challenges.sql` aplicada en producción y probada (10 comprobaciones en una transacción revertida).
+  - Suite de tests: 202/202 en 38 archivos (nuevo `challengeLogic.test.ts`). SW en `miratea-v1.9.0`.
+* **Fase 18 (Human Voice v1.10.0)** — 2026-12-17:
+  - Guía de voz en `docs/GUIA_DE_VOZ.md`: es la referencia obligatoria para cualquier texto nuevo de la interfaz, de Lumi o de los prompts de IA.
+  - Reescritura de Lumi (`DialogueBank.ts`, `MemoryEngine.ts`, chat sin IA, insignias) y de las pantallas del niño y del panel de padres.
+  - Centro de ayuda (`/ayuda`, `GuideFaq`, `GuideNav`) reescrito y corregido para que solo describa funciones reales.
+  - Prompt de `companion-chat` con reglas de estilo, sin crear dependencia y con derivación a un adulto de confianza ante señales de daño. Edge Function desplegada (versión 3).
+  - Suite de tests: 202/202 en 38 archivos. SW en `miratea-v1.10.0`.
 
 ---
 
@@ -650,4 +673,4 @@ NEXT_PUBLIC_POSTHOG_PRODUCT_EVENTS=false
 
 # Resumen Ejecutivo
 
-**MIRATEA by Solutech** es una plataforma digital de autorregulación emocional y autonomía para menores en el Espectro Autista (TEA), TDAH y sus familias. Construida con **Next.js 16**, **TypeScript** y **Supabase PostgreSQL**, ofrece rutinas visuales amables, un Rincón de Calma con respiración guiada sonora (432Hz), descomposición de metas mediante IA con protección PII, suscripciones y pasarela Stripe con plazas Early Access reales y exportación de informes clínicos en PDF. El proyecto cuenta con un estado de madurez de **Production Release v1.7.0**, verificado con 0 errores de tipado, 0 advertencias de linter y 180/180 pruebas unitarias superadas.
+**MIRATEA by Solutech** es una plataforma digital de autorregulación emocional y autonomía para menores en el Espectro Autista (TEA), TDAH y sus familias. Construida con **Next.js 16**, **TypeScript** y **Supabase PostgreSQL**, ofrece rutinas visuales amables, un Rincón de Calma con respiración guiada sonora (432Hz), descomposición de metas mediante IA con protección PII, suscripciones y pasarela Stripe con plazas Early Access reales y exportación de informes clínicos en PDF. El proyecto cuenta con un estado de madurez de **Production Release v1.10.0**, verificado con 0 errores de tipado, 0 advertencias de linter y 202/202 pruebas unitarias superadas.

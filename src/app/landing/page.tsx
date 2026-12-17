@@ -346,7 +346,7 @@ export default function LandingPage() {
             Planes y Oferta Early Access
           </h2>
           <p className="text-sm text-stone-600">
-            Todo lo Premium de MIRATEA gratis de por vida para las 20 primeras familias pioneras.
+            Las 20 primeras familias tendrán todo MIRATEA gratis para siempre.
           </p>
 
           <div className="inline-flex items-center p-1 bg-stone-200/70 rounded-xl mt-4">
@@ -410,8 +410,8 @@ export default function LandingPage() {
                 <h3 className="text-2xl font-bold text-teal-100">MIRATEA Early Access</h3>
                 <p className="text-xs text-teal-200 mt-0.5">
                   {earlyStats.isEarlyAccessAvailable
-                    ? 'Todo lo Premium gratuito para las 20 primeras familias'
-                    : 'Acceso Premium Completo para Familias'}
+                    ? 'Todo gratis para las 20 primeras familias'
+                    : 'Plan Familiar completo'}
                 </p>
               </div>
 
@@ -482,7 +482,7 @@ export default function LandingPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-amber-300 flex-shrink-0" />
-                  <span>IA para desintegración de objetivos complejos con Lumi</span>
+                  <span>Lumi ayuda a partir objetivos grandes en pasos pequeños</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-amber-300 flex-shrink-0" />
@@ -538,8 +538,8 @@ export default function LandingPage() {
         <div className="space-y-3">
           {[
             {
-              q: '¿Cómo funciona la desintegración de objetivos con IA?',
-              a: 'El niño o la familia introducen una meta grande (ej. "ordenar mi cuarto"). Nuestra IA la descompone en 3 micropasos manejables. Antes de enviar los datos, nuestro middleware PiiSanitizer anonimiza el contenido sustituyendo los nombres reales.',
+              q: '¿Cómo ayuda la IA a partir un objetivo en pasos?',
+              a: 'El niño o la familia escriben algo grande, como "ordenar mi cuarto", y la IA propone unos pocos pasos pequeños que podéis cambiar. Antes de enviarlo quitamos el nombre del niño y cualquier dato personal.',
             },
             {
               q: '¿Por qué MIRATEA no incluye contadores de rachas?',

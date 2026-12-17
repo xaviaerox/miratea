@@ -59,7 +59,7 @@ function EditRoutineClient() {
   useEffect(() => {
     if (!id) {
       queueMicrotask(() => {
-        setError('ID de rutina no proporcionado');
+        setError('No se ha encontrado la rutina.');
         setFetching(false);
       });
       return;
@@ -76,7 +76,7 @@ function EditRoutineClient() {
         setChildId(routine.child_id ?? '');
         setSteps(routine.steps.length > 0 ? routine.steps.map(s => ({ title: s.title, duration_minutes: s.duration_minutes })) : [{ title: '' }]);
       } else {
-        setError('No se pudo cargar la rutina.');
+        setError('No se ha podido cargar la rutina.');
       }
       setFetching(false);
     });
@@ -232,7 +232,7 @@ function EditRoutineClient() {
                   <input
                     value={step.title}
                     onChange={e => updateStep(idx, e.target.value)}
-                    placeholder={`Paso ${idx + 1}...`}
+                    placeholder={`Paso ${idx + 1}…`}
                     className="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-bloom-200 bg-white"
                   />
                   {steps.length > 1 && (

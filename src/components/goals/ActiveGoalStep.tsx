@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth/AuthProvider';
 import { getGoalsAdapter } from '@/lib/adapters';
 import { useCompanion } from '@/lib/companion/CompanionProvider';
 import { getNextMicrotask } from '@/lib/goals/MicrotaskEngine';
+import { childProgressSentence } from '@/lib/goals/goalFollowUp';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { SparkBadge } from '@/components/ui/SparkBadge';
@@ -17,7 +18,7 @@ const goalsAdapter = getGoalsAdapter();
 const EFFORT_LABELS: Record<string, string> = {
   easy: 'fácil',
   medium: 'normal',
-  stretch: 'esfuerzo',
+  stretch: 'un poco más difícil',
 };
 
 const EFFORT_COLORS: Record<string, string> = {
@@ -109,14 +110,14 @@ export function ActiveGoalStep({ onComplete, goal: initialGoal }: ActiveGoalStep
           <span className="text-3xl">🏆</span>
           <div>
             <span className="text-[10px] uppercase font-extrabold tracking-widest text-emerald-700 block">
-              ¡Aventura Completada!
+              ¡Objetivo conseguido!
             </span>
             <h3 className="font-display font-bold text-stone-800 text-base">{goal.title}</h3>
           </div>
         </div>
         <ProgressBar value={100} color="moss" />
         <p className="text-xs text-emerald-800 font-medium mt-3 leading-relaxed">
-          ¡Felicidades! Has completado todos los capítulos de esta aventura. ¡Excelente trabajo! ✨
+          Lo has terminado todo. ¡Enhorabuena! ✦
         </p>
       </Card>
     );
@@ -129,7 +130,7 @@ export function ActiveGoalStep({ onComplete, goal: initialGoal }: ActiveGoalStep
           <span className="text-2xl">🗺️</span>
           <div>
             <h3 className="font-display font-bold text-amber-900 text-sm">{goal.title}</h3>
-            <p className="text-xs text-amber-700 mt-1">Aún no se han definido capítulos para esta aventura.</p>
+            <p className="text-xs text-amber-700 mt-1">Todavía no tiene pasos. Tu familia los añadirá pronto.</p>
           </div>
         </div>
       </Card>
@@ -157,7 +158,7 @@ export function ActiveGoalStep({ onComplete, goal: initialGoal }: ActiveGoalStep
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-stone-700 dark:text-stone-300 flex items-center gap-2">
-          <span>{goalEmoji}</span> Tu Aventura Activa
+          <span>{goalEmoji}</span> Lo que estás consiguiendo
         </CardTitle>
       </CardHeader>
 
@@ -171,6 +172,7 @@ export function ActiveGoalStep({ onComplete, goal: initialGoal }: ActiveGoalStep
             </span>
           </div>
           <ProgressBar value={goal.progress} color="lavender" />
+          <p className="text-xs text-stone-500">{childProgressSentence(goal)}</p>
         </div>
 
         {/* Active microtask */}
@@ -199,7 +201,7 @@ export function ActiveGoalStep({ onComplete, goal: initialGoal }: ActiveGoalStep
 
             <div className="flex-1 min-w-0">
               <span className="text-[10px] uppercase tracking-widest text-lavender-600 dark:text-lavender-400 font-extrabold block mb-1">
-                Capítulo {chapterNumber} de {totalChapters}
+                Paso {chapterNumber} de {totalChapters}
               </span>
               <p className="text-sm font-semibold text-stone-700 dark:text-stone-350 leading-relaxed">
                 {nextTask.title}
@@ -209,7 +211,7 @@ export function ActiveGoalStep({ onComplete, goal: initialGoal }: ActiveGoalStep
                   'inline-block mt-2 text.5 uppercase font-bold tracking-wider rounded-lg px-2 py-0.5 text-[9px]',
                   EFFORT_COLORS[nextTask.effort_level] ?? 'text-stone-500 bg-stone-100'
                 )}>
-                  Esfuerzo: {EFFORT_LABELS[nextTask.effort_level] ?? nextTask.effort_level}
+                  {EFFORT_LABELS[nextTask.effort_level] ?? nextTask.effort_level}
                 </span>
               )}
             </div>
@@ -227,21 +229,21 @@ export function ActiveGoalStep({ onComplete, goal: initialGoal }: ActiveGoalStep
             onClick={handleComplete}
             loading={completing}
             className="w-full text-xs font-bold py-3 rounded-2xl shadow-soft hover:scale-[1.01]"
-            aria-label={`Completar capítulo ${chapterNumber}: ${nextTask.title}`}
+            aria-label={`Marcar como hecho el paso ${chapterNumber}: ${nextTask.title}`}
           >
-            ¡He completado este capítulo! ✓ ✨
+            Ya lo he hecho ✓
           </Button>
         )}
 
         {hasCompletedToday && !justDone && (
           <div className="bg-amber-50/75 dark:bg-stone-900/10 border border-amber-200/50 rounded-2xl p-3.5 text-center text-xs text-amber-850 dark:text-amber-300 font-semibold shadow-sm flex items-center justify-center gap-1.5">
-            <span>🌟</span> ¡Gran esfuerzo por hoy! Siguiente capítulo disponible mañana.
+            <span>🌟</span> Por hoy ya está. Mañana sigues con el siguiente paso.
           </div>
         )}
 
         {justDone && (
           <p className="text-center text-sm text-moss-600 font-semibold animate-fade-in flex items-center justify-center gap-1">
-            <span>✦</span> ¡Buen trabajo! Capítulo completado
+            <span>✦</span> ¡Hecho!
           </p>
         )}
       </div>

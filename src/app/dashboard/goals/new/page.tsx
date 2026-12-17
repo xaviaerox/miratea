@@ -41,6 +41,7 @@ export default function NewGoalPage() {
   const [numTasks, setNumTasks]               = useState(21);
   const [sparkValue, setSparkValue]           = useState(1);
   const [onePerDay, setOnePerDay]             = useState(true);
+  const [askChildFirst, setAskChildFirst]     = useState(true);
   const [microtasks, setMicrotasks]           = useState<ParsedMicrotask[]>([]);
   const [decomposing, setDecomposing]         = useState(false);
   const [saving, setSaving]                   = useState(false);
@@ -105,6 +106,10 @@ export default function NewGoalPage() {
       visibility: 'child_and_parent',
       one_per_day: onePerDay,
       microtasks,
+      // Propuesta de los padres: el niño la acepta (o la cambia) antes de empezar.
+      ...(askChildFirst
+        ? { status: 'paused' as const, paused_reason: 'awaiting_child' as const, origin: 'parent_proposal' as const }
+        : { status: 'active' as const, origin: coCreated ? 'together' as const : 'parent' as const }),
     });
 
     setSaving(false);
@@ -119,7 +124,7 @@ export default function NewGoalPage() {
           className="text-stone-400 hover:text-stone-600 text-lg">←</button>
         <h1 className="font-display text-2xl text-stone-800">
           {step === 'form' ? 'Nuevo objetivo' :
-           step === 'decompose' ? 'Pensando pasos...' :
+           step === 'decompose' ? 'Pensando pasos…' :
            'Revisar pasos'}
         </h1>
       </div>
@@ -196,7 +201,7 @@ export default function NewGoalPage() {
                     onChange={e => setOnePerDay(e.target.checked)}
                     className="w-4 h-4 rounded accent-bloom-500"
                   />
-                  <span className="text-sm text-stone-600 font-medium">Limitar a completar un solo hito al día</span>
+                  <span className="text-sm text-stone-600 font-medium">Un paso al día como máximo</span>
                 </label>
               </div>
 
@@ -207,7 +212,20 @@ export default function NewGoalPage() {
                   onChange={e => setCoCreated(e.target.checked)}
                   className="w-4 h-4 rounded accent-bloom-500"
                 />
-                <span className="text-sm text-stone-600">El niño participó en crear este objetivo</span>
+                <span className="text-sm text-stone-600">Lo hemos pensado juntos</span>
+              </label>
+
+              <label className="flex items-start gap-3 cursor-pointer mt-1">
+                <input
+                  type="checkbox"
+                  checked={askChildFirst}
+                  onChange={e => setAskChildFirst(e.target.checked)}
+                  className="w-4 h-4 rounded accent-bloom-500 mt-0.5"
+                />
+                <span className="text-sm text-stone-600">
+                  Que lo vea antes de empezar
+                  <span className="block text-xs text-stone-400">Podrá aceptarlo, cambiar algún paso o dejarlo para otro momento.</span>
+                </span>
               </label>
             </div>
           </Card>
@@ -218,7 +236,7 @@ export default function NewGoalPage() {
             disabled={!title.trim()}
             className="w-full"
           >
-            Generar pasos con IA ✦
+            Proponer pasos con IA ✦
           </Button>
 
           <button
@@ -226,7 +244,7 @@ export default function NewGoalPage() {
             disabled={!title.trim()}
             className="text-sm text-stone-400 hover:text-stone-600 text-center"
           >
-            Prefiero añadir los pasos manualmente
+            Prefiero escribir los pasos
           </button>
         </div>
       )}
@@ -320,7 +338,7 @@ export default function NewGoalPage() {
             disabled={decomposing}
             className="text-sm text-stone-400 hover:text-stone-600 text-center"
           >
-            Regenerar pasos con IA
+            Proponer otros pasos
           </button>
         </div>
       )}

@@ -45,10 +45,10 @@ function EditRewardForm() {
             setCooldownUnit('hours');
           }
         } else {
-          setError('Recompensa no encontrada');
+          setError('No se ha encontrado el premio.');
         }
       } else {
-        setError('Error al cargar la recompensa');
+        setError('No se ha podido cargar el premio.');
       }
       setFetching(false);
     });
@@ -60,7 +60,7 @@ function EditRewardForm() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!id || !title.trim()) {
-      setError('Por favor, introduce un título.');
+      setError('Ponle un nombre.');
       return;
     }
     if (cost < 0) {
@@ -86,7 +86,7 @@ function EditRewardForm() {
       if (res.ok) {
         router.push('/dashboard/rewards');
       } else {
-        setError('Error al actualizar: ' + res.error.message);
+        setError('No se ha podido guardar. Prueba otra vez en un momento.');
       }
     });
     setPinModalOpen(true);
@@ -122,7 +122,7 @@ function EditRewardForm() {
 
         <div className="flex flex-col gap-2">
           <label className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-            Tiempo de espera (Cooldown)
+            Tiempo entre un canje y otro
           </label>
           <div className="flex gap-2">
             <input
@@ -142,7 +142,7 @@ function EditRewardForm() {
             </select>
           </div>
           <p className="text-[10px] text-stone-400">
-            Evita que el niño canjee este premio repetidamente hasta que transcurra este tiempo. Usa 0 para sin límite.
+            Para que no se pida el mismo premio muchas veces seguidas. 0 = sin espera.
           </p>
         </div>
 
@@ -164,7 +164,7 @@ function EditRewardForm() {
           loading={loading}
           className="w-full mt-2"
         >
-          Guardar Cambios
+          Guardar cambios
         </Button>
       </form>
 

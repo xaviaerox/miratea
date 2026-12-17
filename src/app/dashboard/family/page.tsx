@@ -39,15 +39,15 @@ export default function FamilySettingsPage() {
   const handleSaveNewPin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPinInput.length !== 4 || !/^\d+$/.test(newPinInput)) {
-      setPinChangeError('El PIN debe constar de 4 dígitos numéricos.');
+      setPinChangeError('El PIN tiene que tener 4 números.');
       return;
     }
     if (newPinInput !== confirmPinInput) {
-      setPinChangeError('Los dos PINs introducidos no coinciden.');
+      setPinChangeError('Los dos PIN no coinciden.');
       return;
     }
     if (!isRecoveryFlow && !accountPassword && isUseSupabase()) {
-      setPinChangeError('Introduce tu contraseña de cuenta para autorizar el cambio.');
+      setPinChangeError('Escribe la contraseña de tu cuenta para confirmar el cambio.');
       return;
     }
 
@@ -56,7 +56,7 @@ export default function FamilySettingsPage() {
     setPinChangeMsg(null);
 
     const closeAfterSuccess = () => {
-      setPinChangeMsg('PIN parental actualizado correctamente.');
+      setPinChangeMsg('PIN cambiado.');
       setTimeout(() => {
         if (typeof window !== 'undefined') sessionStorage.removeItem('mira_pin_recovery');
         setChangePinModalOpen(false);
@@ -190,11 +190,11 @@ export default function FamilySettingsPage() {
       if (invite) {
         await fetchInvites();
       } else {
-        alert('Error al generar la invitación.');
+        alert('No se ha podido crear la invitación. Prueba otra vez.');
       }
     } catch (err) {
       console.error(err);
-      alert('Ocurrió un error al generar la invitación.');
+      alert('No se ha podido crear la invitación. Prueba otra vez.');
     } finally {
       setGeneratingRole(null);
     }
@@ -202,7 +202,7 @@ export default function FamilySettingsPage() {
 
   function handleCopy(code: string) {
     navigator.clipboard.writeText(code);
-    alert('Código copiado al portapapeles: ' + code);
+    alert('Código copiado: ' + code);
   }
 
   const loading = familyLoading || (family?.id && invitesLoading);
@@ -242,7 +242,7 @@ export default function FamilySettingsPage() {
           <div>
             <p className="text-xs font-bold text-stone-800">¿Cómo invitar y registrar a tus hijos?</p>
             <p className="text-xs text-stone-600 mt-0.5 leading-normal">
-              Genera un código para Niño más abajo. Tu hijo solo tiene que entrar en la app y pulsar &ldquo;Unirme a mi familia&rdquo; con ese código.
+              Crea un código para tu hijo más abajo. En su dispositivo, entra en la app, pulsa &ldquo;Unirme a mi familia&rdquo; y escribe el código.
             </p>
           </div>
         </div>
@@ -250,7 +250,7 @@ export default function FamilySettingsPage() {
           href="/ayuda#familias"
           className="text-xs font-bold text-teal-800 hover:text-teal-950 bg-white px-3.5 py-2 rounded-xl border border-teal-200/90 shadow-soft shrink-0 text-center transition-all hover:shadow"
         >
-          Ver Guía de la A a la Z →
+          Ver cómo funciona →
         </Link>
       </div>
 
@@ -263,7 +263,7 @@ export default function FamilySettingsPage() {
                 <Sparkles className="w-5 h-5 text-amber-600" />
               </div>
               <div>
-                <CardTitle className="text-base text-stone-900 font-display">Plan y Suscripción Familiar</CardTitle>
+                <CardTitle className="text-base text-stone-900 font-display">Vuestro plan</CardTitle>
                 <p className="text-xs text-stone-500">Gestión de licencia y pasarela de pago segura</p>
               </div>
             </div>
@@ -273,18 +273,18 @@ export default function FamilySettingsPage() {
               {subscription?.plan === 'early_access' && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold shadow-xs">
                   <span>✦</span>
-                  <span>Early Access Fundador (Gratis de por vida)</span>
+                  <span>Familia fundadora (gratis para siempre)</span>
                 </span>
               )}
               {(subscription?.plan === 'premium_monthly' || subscription?.plan === 'premium_annual') && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-100 border border-teal-300 text-teal-900 text-xs font-bold">
                   <CheckCircle2 className="w-3.5 h-3.5 text-teal-700" />
-                  <span>Suscripción Premium Activa</span>
+                  <span>Plan Familiar activo</span>
                 </span>
               )}
               {subscription?.plan === 'free' && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 border border-stone-300 text-stone-700 text-xs font-semibold">
-                  <span>Plan Básico (Core)</span>
+                  <span>Plan gratuito</span>
                 </span>
               )}
             </div>
@@ -297,25 +297,25 @@ export default function FamilySettingsPage() {
               <div className="p-4 rounded-2xl bg-teal-50/60 border border-teal-200/80 text-teal-950 space-y-1.5">
                 <div className="flex items-center gap-2 font-bold text-xs text-teal-900">
                   <ShieldCheck className="w-4 h-4 text-teal-700" />
-                  <span>Condición Especial de Familia Pionera Activada</span>
+                  <span>Sois una de las 20 primeras familias</span>
                 </div>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Vuestra familia forma parte de la cohorte fundadora de las 20 primeras familias de MIRATEA. Cuentas con acceso ilimitado y gratuito a todas las herramientas avanzadas sin ningún coste ni caducidad.
+                  Por eso tenéis todo MIRATEA gratis y para siempre. Gracias por estar desde el principio.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-stone-700 pt-1">
                 <div className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-150">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Desintegración ilimitada de metas con IA</span>
+                  <span>Partir objetivos en pasos con IA, sin límite</span>
                 </div>
                 <div className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-150">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Exportación de informes clínicos en PDF</span>
+                  <span>Informes en PDF para llevar a consulta</span>
                 </div>
                 <div className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-150">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Cuentos e historias interactivas de calma</span>
+                  <span>Cuentos para calmarse</span>
                 </div>
                 <div className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-150">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -326,7 +326,7 @@ export default function FamilySettingsPage() {
           ) : (subscription?.plan === 'premium_monthly' || subscription?.plan === 'premium_annual') ? (
             <div className="space-y-4">
               <p className="text-xs text-stone-600 leading-relaxed">
-                Vuestra suscripción familiar se encuentra activa. Puedes consultar facturas, cambiar el método de pago o gestionar la renovación mediante el portal de Stripe.
+                Tenéis el Plan Familiar activo. Desde aquí podéis ver las facturas, cambiar la tarjeta o cancelar la renovación.
               </p>
               <Button
                 onClick={handlePortal}
@@ -334,14 +334,14 @@ export default function FamilySettingsPage() {
                 className="w-full sm:w-auto bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs flex items-center gap-2"
               >
                 <CreditCard className="w-4 h-4" />
-                <span>{checkoutLoading ? 'Abriendo portal seguro...' : 'Gestionar Facturación en Stripe'}</span>
+                <span>{checkoutLoading ? 'Abriendo…' : 'Ver facturas y pagos'}</span>
               </Button>
             </div>
           ) : (
             <div className="space-y-4">
               <div className="space-y-2">
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Actualmente dispones del plan gratuito MIRATEA Core. Actualiza al Plan Familiar Premium para desbloquear la desintegración de objetivos por IA, informes clínicos e historias personalizadas con Lumi.
+                  Ahora tenéis el plan gratuito. Con el Plan Familiar podéis partir objetivos en pasos con IA, sacar informes en PDF y leer cuentos con Lumi.
                 </p>
 
                 <div className="flex items-center gap-2 pt-1">
@@ -378,8 +378,8 @@ export default function FamilySettingsPage() {
                 <CreditCard className="w-4 h-4 text-stone-950" />
                 <span>
                   {checkoutLoading
-                    ? 'Conectando con Stripe...'
-                    : `Actualizar a Premium (${selectedCycle === 'monthly' ? '4,99 € / mes' : '39,99 € / año'})`}
+                    ? 'Abriendo el pago…'
+                    : `Pasar al Plan Familiar (${selectedCycle === 'monthly' ? '4,99 € / mes' : '39,99 € / año'})`}
                 </span>
               </Button>
             </div>
@@ -417,7 +417,7 @@ export default function FamilySettingsPage() {
         {/* Parents card */}
         <Card>
           <CardHeader>
-            <CardTitle>Adultos / Tutores</CardTitle>
+            <CardTitle>Adultos</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             {parentMembers.map(parent => (
@@ -441,13 +441,13 @@ export default function FamilySettingsPage() {
       {/* Invitations Generators */}
       <Card>
         <CardHeader>
-          <CardTitle>Invitar a la Familia</CardTitle>
+          <CardTitle>Invitar a alguien</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1 flex flex-col gap-2 p-4 bg-stone-50 border border-stone-200 rounded-3xl">
             <h3 className="font-semibold text-stone-700 text-sm">Invitar a un Adulto</h3>
             <p className="text-xs text-stone-400 leading-relaxed">
-              Genera un código para añadir a otro padre o tutor. Podrá gestionar las rutinas, premios y ver el progreso de los niños.
+              Crea un código para que otra persona adulta se una. Podrá gestionar rutinas y premios y ver cómo van los peques.
             </p>
             <Button
               variant="secondary"
@@ -456,14 +456,14 @@ export default function FamilySettingsPage() {
               onClick={() => requestInviteWithPin('parent')}
               loading={generatingRole === 'parent'}
             >
-              + Generar código para Adulto
+              + Código para un adulto
             </Button>
           </div>
 
           <div className="flex-1 flex flex-col gap-2 p-4 bg-stone-50 border border-stone-200 rounded-3xl">
             <h3 className="font-semibold text-stone-700 text-sm">Invitar a un Niño</h3>
             <p className="text-xs text-stone-400 leading-relaxed">
-              Genera un código para añadir a otro hijo a la familia. Se le asignará su propio companion y podrá completar rutinas u objetivos.
+              Crea un código para añadir a un hijo o hija. Tendrá su propio compañero, sus rutinas y sus objetivos.
             </p>
             <Button
               variant="primary"
@@ -472,7 +472,7 @@ export default function FamilySettingsPage() {
               onClick={() => requestInviteWithPin('child')}
               loading={generatingRole === 'child'}
             >
-              + Generar código para Niño
+              + Código para un peque
             </Button>
           </div>
         </CardContent>
@@ -481,7 +481,7 @@ export default function FamilySettingsPage() {
       {/* Active Invites List */}
       <Card>
         <CardHeader>
-          <CardTitle>Invitaciones Activas (Códigos Pendientes)</CardTitle>
+          <CardTitle>Códigos sin usar</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col gap-2.5 max-h-[300px] overflow-y-auto pr-1">
@@ -524,7 +524,7 @@ export default function FamilySettingsPage() {
       <Card variant="warm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-stone-800">
-            <span>🔒</span> Seguridad Parental y PIN
+            <span>🔒</span> PIN de padres
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

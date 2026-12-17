@@ -18,7 +18,7 @@ interface Message {
 
 const TRAIT_LABELS: Record<string, string> = {
   curious: 'Curioso ✦',
-  gentle: 'Gentil ✿',
+  gentle: 'Tranquilo ✿',
   playful: 'Juguetón ⚡',
   brave: 'Valiente ▲',
   warm: 'Cálido ♡',
@@ -72,14 +72,15 @@ export function CompanionChatModal({
   // Pre-populate chat when opened
   useEffect(() => {
     if (isOpen && messages.length === 0) {
+      // Solo la palabra (sin el símbolo), respetando tildes: «Juguetón ⚡» → «juguetón».
       const traitList = display.traits && display.traits.length > 0
-        ? ` y soy tu compañero ${display.traits.map(t => (TRAIT_LABELS[t] || t).replace(/[^\w]/g, '').toLowerCase()).join(' y ')}`
+        ? `. Soy ${display.traits.map(t => (TRAIT_LABELS[t] || t).split(' ')[0].toLowerCase()).join(' y ')}`
         : '';
       queueMicrotask(() => {
         setMessages([
           {
             role: 'assistant',
-            content: `¡Hola! Soy ${display.name}${traitList}. ¿De qué te gustaría hablar hoy en el ${selectedWorldName}? ✨`
+            content: `¡Hola! Soy ${display.name}${traitList}. ¿De qué quieres hablar?`
           }
         ]);
       });
@@ -210,47 +211,46 @@ export function CompanionChatModal({
 
       if (!fetchSuccess) {
         const inputClean = userText.toLowerCase();
-        let fallbackReply = `¡Estoy aquí contigo, ${childName}! Me encanta charlar en el ${selectedWorldName}.`;
+        let fallbackReply = `Aquí estoy, ${childName}. Me gusta hablar contigo.`;
 
         const lastCheckinEmotion = recentCheckins && recentCheckins[0]?.emotion_word;
         const currentGoalTitle = activeGoal?.title || (activeGoals && activeGoals[0]?.title);
         const currentTaskTitle = nextTask?.title;
 
         if (inputClean.includes('triste') || inputClean.includes('llorar') || inputClean.includes('mal') || inputClean.includes('asustado') || inputClean.includes('miedo')) {
-          fallbackReply = `Siento que te sientas así, ${childName}. Todos los sentimientos son valiosos y está bien tomarse un pausa. Estoy justo aquí a tu lado para acompañarte.`;
+          fallbackReply = `Siento que estés así, ${childName}. Puedes sentirte así. ¿Quieres contárselo también a alguien de casa?`;
         } else if (inputClean.includes('enfadado') || inputClean.includes('rabia') || inputClean.includes('molesto') || inputClean.includes('odio')) {
-          fallbackReply = `Entiendo esa frustración. A veces las cosas se ponen difíciles, pero no tienes que solucionarlo todo ya. Vamos a respirar juntos en el ${selectedWorldName}.`;
+          fallbackReply = `Vaya, eso enfada. No hace falta arreglarlo ahora. ¿Respiramos despacio un momento?`;
         } else if (inputClean.includes('feliz') || inputClean.includes('alegre') || inputClean.includes('bien') || inputClean.includes('genial') || inputClean.includes('contento')) {
-          fallbackReply = `¡Qué alegría escucharte tan contento, ${childName}! Tu buena energía hace brillar aún más todo el ${selectedWorldName}. 🌟`;
+          fallbackReply = `¡Qué bien, ${childName}! Me alegra que estés así.`;
         } else if (inputClean.includes('meta') || inputClean.includes('aventura') || inputClean.includes('reto') || inputClean.includes('paso') || inputClean.includes('hacer')) {
           if (currentTaskTitle) {
-            fallbackReply = `¡Vas super bien en tu aventura "${currentGoalTitle || 'en curso'}"! Tu siguiente paso es "${currentTaskTitle}". ¡Estoy seguro de que lo harás genial! 🚀`;
+            fallbackReply = `Tu siguiente paso en «${currentGoalTitle || 'tu objetivo'}» es «${currentTaskTitle}». Cuando te apetezca.`;
           } else if (currentGoalTitle) {
-            fallbackReply = `¡Me encanta tu aventura de "${currentGoalTitle}"! Cada pequeño paso cuenta mucho. ¡Vamos a por ello! 💪`;
+            fallbackReply = `Vas con «${currentGoalTitle}». Cada paso pequeño cuenta.`;
           } else {
-            fallbackReply = `¡Proponer y avanzar en tus propias aventuras es maravilloso! Puedes elegir una meta que te inspire en la pestaña de Objetivos.`;
+            fallbackReply = `Si hay algo que quieras conseguir, puedes empezarlo en Objetivos. Te ayudo a partirlo en pasos.`;
           }
         } else if (inputClean.includes('chispa') || inputClean.includes('estrella') || inputClean.includes('premio') || inputClean.includes('armario')) {
-          fallbackReply = `¡Cada esfuerzo tuyo suma Sparks ✦ de luz! Puedes usarlas en el Armario para personalizarme o pedir premios a tus padres. ✨`;
+          fallbackReply = `Las Sparks ✦ se ganan con lo que haces. Puedes usarlas en el armario o cambiarlas por premios de casa.`;
         } else if (inputClean.includes('hola') || inputClean.includes('buenos dias') || inputClean.includes('buenas tardes') || inputClean.includes('buenas noches')) {
-          fallbackReply = `¡Hola ${childName}! Qué lindo saludarte. ¿Cómo te sientes en este momento o qué te gustaría explorar hoy?`;
+          fallbackReply = `¡Hola, ${childName}! ¿Cómo estás hoy?`;
         } else if (inputClean.includes('quien eres') || inputClean.includes('tu nombre') || inputClean.includes('que haces')) {
-          fallbackReply = `¡Soy ${display.name}! Tu compañero mágico de crecimiento. Estoy aquí para acompañarte en tus rutinas, celebrar tus logros y escucharte siempre que quieras. 🌸`;
+          fallbackReply = `Soy ${display.name}. Te acompaño en tus rutinas y objetivos, y te escucho cuando quieras contarme algo.`;
         } else if (inputClean.includes('te quiero') || inputClean.includes('gracias') || inputClean.includes('amigo')) {
-          fallbackReply = `¡Yo también me siento muy feliz de ser tu compañero, ${childName}! Gracias por ser tan valiente y constante. ❤️`;
+          fallbackReply = `Gracias, ${childName}. A mí también me gusta estar contigo.`;
         } else if (lastCheckinEmotion) {
-          fallbackReply = `Te escucho con mucha atención, ${childName}. Vi que te sentías "${lastCheckinEmotion}" hace poco. Recuerda que estoy aquí para lo que necesites en el ${selectedWorldName}.`;
+          fallbackReply = `Te escucho, ${childName}. Hace poco me dijiste que estabas «${lastCheckinEmotion}». ¿Sigues así?`;
         }
 
         setMessages(prev => [...prev, { role: 'assistant', content: fallbackReply }]);
         onInteract();
       }
     } catch (err: unknown) {
-      const errMsg = err instanceof Error ? err.message : String(err);
       console.error('[CompanionChatModal] error:', err);
       setMessages(prev => [
         ...prev,
-        { role: 'assistant', content: `Estoy aquí para acompañarte, ${childName}. Crecemos juntos. (Info: ${errMsg})` }
+        { role: 'assistant', content: `Ahora no puedo contestarte bien, ${childName}. Prueba otra vez en un rato.` }
       ]);
     } finally {
       setLoading(false);
@@ -377,7 +377,7 @@ export function CompanionChatModal({
                       startListening();
                     }
                   }}
-                  title={isListening ? 'Escuchando... Haz clic para detener' : 'Hablar con el micrófono'}
+                  title={isListening ? 'Te escucho… Pulsa para parar' : 'Hablar con el micrófono'}
                   aria-label={isListening ? 'Detener micrófono' : 'Activar micrófono'}
                   className={cn(
                     "w-9 h-9 rounded-2xl flex items-center justify-center text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer",
@@ -393,7 +393,7 @@ export function CompanionChatModal({
                 type="text"
                 value={input}
                 onChange={e => setInput(e.target.value)}
-                placeholder={isListening ? 'Escuchando tu voz...' : `Dile algo a ${display.name}...`}
+                placeholder={isListening ? 'Te escucho…' : `Dile algo a ${display.name}…`}
                 maxLength={200}
                 aria-label={`Escribir mensaje para ${display.name}`}
                 className="flex-1 px-4 py-2.5 rounded-2xl border border-stone-200 dark:border-stone-750 text-xs text-stone-700 dark:text-stone-250 bg-stone-50/50 dark:bg-stone-850/50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
