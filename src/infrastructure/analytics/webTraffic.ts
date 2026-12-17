@@ -64,7 +64,7 @@ export function keepOnlyUtmParams(rawUrl: string): string {
 }
 
 /** Token público del proyecto PostHog EU de MIRATEA (solo para miratea.es). */
-export const DEFAULT_PUBLIC_PROJECT_TOKEN = 'phc_oVj2VeTxrAssw4mX8EPwYTBzZ8QoKhNNJZLFgQRNFc3N';
+export const DEFAULT_PUBLIC_PROJECT_TOKEN = 'phc_xZoiWZfFMrtHBjQhHBWUYvezzrkLiKS7zXYRbpRfv6e7';
 const PRODUCTION_HOSTS = ['miratea.es', 'www.miratea.es'];
 
 /** Token a usar: el del build si existe; si no, el público, pero solo en el dominio de producción. */

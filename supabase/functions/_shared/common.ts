@@ -153,16 +153,19 @@ export async function callGemini(prompt: string, opts: { maxTokens: number; temp
   const key = Deno.env.get('GEMINI_API_KEY');
   if (!key) return null;
   try {
+    // gemini-2.0-flash dejó de existir (dic. 2026). El modelo se puede cambiar con el secreto GEMINI_MODEL.
+    const model = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite';
     const res = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          // Los modelos Gemini 3.5+ ya no admiten temperature/top_p/top_k. Se deja margen de salida
+          // porque el razonamiento interno también consume tokens.
           generationConfig: {
-            maxOutputTokens: opts.maxTokens,
-            temperature: opts.temperature,
+            maxOutputTokens: Math.max(opts.maxTokens, 1024),
             ...(opts.json ? { responseMimeType: 'application/json' } : {}),
           },
         }),
@@ -173,7 +176,9 @@ export async function callGemini(prompt: string, opts: { maxTokens: number; temp
       return null;
     }
     const data = await res.json();
-    return data.candidates?.[0]?.content?.parts?.[0]?.text ?? null;
+    const parts: Array<{ text?: string; thought?: boolean }> = data.candidates?.[0]?.content?.parts ?? [];
+    const text = parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('').trim();
+    return text || null;
   } catch (err) {
     console.error('[gemini] fetch error', err);
     return null;

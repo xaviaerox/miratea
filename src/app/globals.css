@@ -53,13 +53,17 @@ body[data-font="dyslexic"],
   /* Mira palette — warm, calm, accessible */
   --color-stone-50: #faf9f7;
   --color-stone-100: #f2f0eb;
+  --color-stone-150: #ece8e2; /* intermedios: los usan los componentes en modo oscuro */
   --color-stone-200: #e5e1d8;
+  --color-stone-250: #dcd6cc;
   --color-stone-300: #d2ccc0;
   --color-stone-400: #b5ada0;
   --color-stone-500: #988f80;
   --color-stone-600: #7d7468;
   --color-stone-700: #655e53;
+  --color-stone-750: #5c564c;
   --color-stone-800: #524e45;
+  --color-stone-850: #4c4840;
   --color-stone-900: #45413a;
 
   --color-bloom-50: #fdf6f0;

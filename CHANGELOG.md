@@ -14,9 +14,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Centro de ayuda** reescrito entero y corregido: describía mundos que no existen ("La Galaxia de Cristal"), "factores desencadenantes" en el registro emocional y exportaciones CSV que no hay. Ahora explica lo que la app hace de verdad.
 - Onboarding, guía de primeros pasos, inicio de sesión, ficha de cada hijo y sección Familia (invitaciones, PIN, plan) con textos más claros. Los errores ya no muestran mensajes técnicos.
 - Modo Demo: la madre se llama "Mamá" en vez de "Parent".
+- Medición de tráfico: las visitas de miratea.es van ahora al proyecto PostHog propio de MIRATEA (266719), con modo sin cookies activado y el dominio autorizado.
+- Supabase: longitud mínima de contraseña en el servidor subida a 8 caracteres (igual que en la app) y secretos de IA (`GROQ_API_KEY`, `GEMINI_API_KEY`) configurados.
 
 ### Fixed
+- La IA de respaldo (Gemini) llamaba a `gemini-2.0-flash`, que Google ya ha retirado. Ahora usa `gemini-3.5-flash-lite` (configurable con el secreto `GEMINI_MODEL`), sin los parámetros que ya no se admiten, y descarta las partes de razonamiento interno de la respuesta. Edge Functions `companion-chat` y `decompose` desplegadas.
 - El saludo del chat quitaba las tildes de los rasgos de Lumi ("juguetn").
+- En modo oscuro, los mensajes de Lumi casi no se leían (contraste 1,3:1): 13 componentes usaban tonos `stone-150/250/750/850` que no existían en la paleta. Se han añadido a `globals.css` (contraste 5,7:1).
 
 ## [1.9.0] - 2026-12-17 (Family Challenges Release)
 
