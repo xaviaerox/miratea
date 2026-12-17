@@ -1,5 +1,6 @@
 'use client';
 
+import { STAGE_LABELS } from '@/lib/companion/CompanionEngine';
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { CompanionBlob } from './CompanionBlob';
@@ -146,7 +147,7 @@ export function CompanionWidget({
             !onTap && 'cursor-default',
             display.isNewStage && 'animate-bloom'
           )}
-          aria-label={`${display.name}, companion en etapa ${display.stage}`}
+          aria-label={`${display.name}, tu compañero (etapa ${STAGE_LABELS[display.stage] ?? display.stage})`}
           tabIndex={onTap ? 0 : -1}
         >
           <CompanionBlob

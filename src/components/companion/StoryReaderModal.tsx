@@ -80,7 +80,7 @@ export function StoryReaderModal({ isOpen, onClose, story }: StoryReaderModalPro
               <h3 className="font-display font-semibold text-sm text-amber-800 dark:text-amber-400">
                 {currentChapter.title}
               </h3>
-              <p className="font-body text-xs leading-relaxed text-stone-700 dark:text-stone-300 bg-white/60 dark:bg-stone-850/60 p-4 rounded-2xl border border-amber-100 dark:border-stone-800">
+              <p className="font-body text-sm leading-relaxed text-stone-800 dark:text-stone-100 bg-white/70 dark:bg-stone-800 p-4 rounded-2xl border border-amber-100 dark:border-stone-700">
                 {currentChapter.content}
               </p>
               {isLast && (

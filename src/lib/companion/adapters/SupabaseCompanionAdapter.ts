@@ -55,33 +55,28 @@ export class SupabaseCompanionAdapter implements ICompanionAdapter {
     context: Record<string, unknown> = {}
   ): Promise<Result<CompanionInteraction>> {
     const delta = BONDING_DELTAS[type];
+    const local: CompanionInteraction = {
+      id: `local-${Date.now()}`,
+      companion_id: companionId,
+      child_id: childId,
+      type,
+      bonding_delta: delta,
+      context,
+      occurred_at: new Date().toISOString(),
+    };
 
-    // Insert interaction log
-    const { data: interaction, error: interactionError } = await this.client
-      .from('companion_interactions')
-      .insert({ companion_id: companionId, child_id: childId, type, bonding_delta: delta, context })
-      .select()
-      .single();
-
-    if (interactionError || !interaction) {
-      return { ok: false, error: { code: 'interaction_failed', message: interactionError?.message ?? 'Failed' } };
+    // Rutinas, registros emocionales y pasos de objetivos ya suman vínculo en la base de datos
+    // (triggers). Escribirlos también desde aquí los contaría dos veces y la tabla no lo permite.
+    if (type !== 'free_interaction') {
+      return { ok: true, data: local };
     }
 
-    // Read current bonding_score, increment, write back
-    const { data: current } = await this.client
-      .from('companions')
-      .select('bonding_score')
-      .eq('id', companionId)
-      .single();
-
-    if (current) {
-      await this.client
-        .from('companions')
-        .update({ bonding_score: current.bonding_score + delta })
-        .eq('id', companionId);
+    // Tocar a Lumi: función del servidor con un máximo diario.
+    const { error } = await this.client.rpc('record_free_interaction', { p_companion_id: companionId });
+    if (error) {
+      return { ok: false, error: { code: 'interaction_failed', message: error.message } };
     }
-
-    return { ok: true, data: interaction };
+    return { ok: true, data: local };
   }
 
   async getInteractionCounts(companionId: string): Promise<Result<Record<CompanionInteractionType, number>>> {

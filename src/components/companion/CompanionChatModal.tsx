@@ -9,6 +9,7 @@ import { cn, getApiUrl } from '@/lib/utils';
 import { callAi } from '@/lib/ai/aiGateway';
 import { isUseSupabase } from '@/lib/adapters';
 import type { CompanionDisplayState } from '@/types';
+import { STAGE_LABELS } from '@/lib/companion/CompanionEngine';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
 
 interface Message {
@@ -291,11 +292,11 @@ export function CompanionChatModal({
                 </div>
                 <div>
                   <h3 id="companion-chat-modal-title" className="font-display text-sm font-bold text-stone-800 dark:text-stone-150 leading-none">
-                    Charlando con {display.name}
+                    Hablando con {display.name}
                   </h3>
                   <div className="flex flex-wrap items-center gap-1.5 mt-1">
                     <span className="text-[10px] text-stone-400 uppercase font-body tracking-wider font-semibold">
-                      Etapa: {display.stage}
+                      Etapa: {STAGE_LABELS[display.stage] ?? display.stage}
                     </span>
                     {display.traits && display.traits.length > 0 && display.traits.map(t => (
                       <span key={t} className="text-[9px] px-1.5 py-0.5 rounded-full bg-bloom-100 dark:bg-stone-800 text-bloom-700 dark:text-bloom-300 font-bold uppercase tracking-wider font-body">

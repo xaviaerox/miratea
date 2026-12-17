@@ -31,8 +31,22 @@ export function useChildRewardsState(
     }
   }, [familyId, childId]);
 
+  /** ¿Hay ya una petición pendiente de este premio? (por título, que es lo que guarda la petición) */
+  function isPending(rewardTitle: string): boolean {
+    const key = rewardTitle.trim().toLowerCase();
+    return rewardRequests.some(r => r.status === 'pending' && r.title.trim().toLowerCase() === key);
+  }
+
   async function handleRedeem(rewardId: string, rewardTitle: string, cost: number, emoji: string) {
-    if (sparkBalance < cost || !childId || !familyId) return;
+    if (!childId || !familyId || redeemingId) return;
+    if (isPending(rewardTitle)) {
+      setToastMessage(`Ya se lo has pedido. Tu familia lo verá pronto.`);
+      return;
+    }
+    if (sparkBalance < cost) {
+      setToastMessage(`Todavía te faltan ${cost - sparkBalance} Sparks ✦ para «${rewardTitle}».`);
+      return;
+    }
     setRedeemingId(rewardId);
 
     const res = await rewardsAdapter.createRewardRequest(familyId, childId, {
@@ -43,11 +57,19 @@ export function useChildRewardsState(
 
     setRedeemingId(null);
     if (res.ok) {
-      setToastMessage(`¡Propuesta enviada con éxito! Dile a papá/mamá que apruebe: "${rewardTitle}"`);
+      setRewardRequests(prev => [res.data, ...prev]);
+      setToastMessage(`¡Pedido! Tu familia tiene que darle el visto bueno a «${rewardTitle}». Las Sparks ✦ se descuentan cuando lo aprueben.`);
     } else {
-      setToastMessage(`Error al proponer: ${res.error.message}`);
+      setToastMessage('No se ha podido pedir. Prueba otra vez en un momento.');
     }
   }
+
+  // El aviso se va solo a los 6 segundos.
+  useEffect(() => {
+    if (!toastMessage) return;
+    const t = setTimeout(() => setToastMessage(null), 6000);
+    return () => clearTimeout(t);
+  }, [toastMessage]);
 
   return {
     redeemingId,
@@ -57,6 +79,7 @@ export function useChildRewardsState(
     rewardRequests,
     setRewardRequests,
     handleRedeem,
+    isPending,
     toastMessage,
     clearToast: () => setToastMessage(null),
   };

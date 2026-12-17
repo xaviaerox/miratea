@@ -245,6 +245,8 @@ export default function HomePage() {
     rewards,
     lastRedemptions,
     rewardRequests,
+    isPending,
+    toastMessage,
     isRequesting,
     setIsRequesting,
     requestTitle,
@@ -296,7 +298,7 @@ export default function HomePage() {
 
   const handleOpenStory = () => {
     const story = generateMicroStory({
-      childName: profile?.display_name || 'amigo',
+      childName: profile?.display_name || '',
       companionName: display?.name || 'Lumi',
       worldName: selectedWorld.name,
       recentEmotion: recentCheckins[0]?.emotion_word || 'tranquilo',
@@ -1557,7 +1559,7 @@ export default function HomePage() {
                 <>
                   <div className="flex items-center justify-between">
                     <h3 className="font-display text-xl text-stone-800 flex items-center gap-2">
-                      <span>🎁</span> Recompensas
+                      <span>🎁</span> Premios
                     </h3>
                     <button
                       onClick={() => setShowRewards(false)}
@@ -1571,12 +1573,19 @@ export default function HomePage() {
                     Cambia tus Sparks ✦ por premios que habéis elegido en casa.
                   </p>
 
+                  {toastMessage && (
+                    <p role="status" className="text-xs font-body text-amber-900 bg-amber-50 border border-amber-200 rounded-2xl px-3 py-2">
+                      {toastMessage}
+                    </p>
+                  )}
+
                   <div className="flex flex-col gap-2.5 max-h-[200px] overflow-y-auto pr-1">
                     {rewards.map(reward => {
                       const canAfford = sparkBalance >= reward.cost;
                       const isRedeeming = redeemingId === reward.id;
                       const lastRedeemTime = lastRedemptions[reward.id];
                       const cooldown = getCooldownStatus(reward, lastRedeemTime);
+                      const pending = isPending(reward.title);
 
                       return (
                         <div
@@ -1600,11 +1609,13 @@ export default function HomePage() {
                           </div>
 
                           <button
-                            disabled={!canAfford || isRedeeming || cooldown.isLocked}
+                            disabled={!canAfford || isRedeeming || cooldown.isLocked || pending}
                             onClick={() => handleRedeem(reward.id, reward.title, reward.cost, reward.emoji)}
                             className={`
                               text-xs font-bold px-3 py-2 rounded-xl transition-all duration-200
-                              ${isRedeeming
+                              ${pending
+                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 cursor-default'
+                                : isRedeeming
                                 ? 'bg-stone-200 text-stone-400 cursor-wait'
                                 : cooldown.isLocked
                                 ? 'bg-stone-100 text-stone-450 border border-stone-200 cursor-not-allowed'
@@ -1614,12 +1625,14 @@ export default function HomePage() {
                               }
                             `}
                           >
-                            {isRedeeming
-                              ? 'Canjeando…'
+                            {pending
+                              ? 'Pedido ✓'
+                              : isRedeeming
+                              ? 'Pidiendo…'
                               : cooldown.isLocked
                               ? `⌛ ${cooldown.text}`
                               : canAfford
-                              ? 'Canjear'
+                              ? 'Pedirlo'
                               : 'Todavía no te llega'}
                           </button>
                         </div>
@@ -1649,7 +1662,7 @@ export default function HomePage() {
                               <span className="text-base">{req.emoji}</span> {req.title}
                             </span>
                             <span className="text-amber-600 font-bold text-[10px] uppercase tracking-wider flex items-center gap-1">
-                              ⏳ Pendiente
+                              ⏳ Esperando a tu familia
                             </span>
                           </div>
                         ))}

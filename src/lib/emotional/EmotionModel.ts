@@ -32,7 +32,7 @@ export function classifyEmotion(state: EmotionState): EmotionQuadrant {
 // ─────────────────────────────────────────
 export const EMOTION_WORD_SUGGESTIONS: Record<EmotionQuadrant, string[]> = {
   high_energy_pleasant: ['Feliz', 'Entusiasmado/a', 'Alegre', 'Orgulloso/a', 'Animado/a', 'Juguetón/a'],
-  high_energy_unpleasant: ['Ansioso/a', 'Frustrado/a', 'Enojado/a', 'Abrumado/a', 'Inquieto/a', 'Nervioso/a'],
+  high_energy_unpleasant: ['Ansioso/a', 'Frustrado/a', 'Enfadado/a', 'Abrumado/a', 'Inquieto/a', 'Nervioso/a'],
   low_energy_pleasant: ['Tranquilo/a', 'Relajado/a', 'En paz', 'Seguro/a', 'A gusto', 'Cómodo/a'],
   low_energy_unpleasant: ['Triste', 'Cansado/a', 'Desanimado/a', 'Solo/a', 'Confuso/a', 'Pesado/a'],
 };

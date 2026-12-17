@@ -1,6 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Comic+Neue:wght@400;700&display=swap');
 @import "tailwindcss";
 
+/* MIRATEA es siempre clara (Brand Book #FAF9F7). Solo unos pocos componentes tenían variante
+   oscura a medias y, con el sistema en modo oscuro, aparecían ventanas oscuras sobre pantallas
+   claras. Las clases dark: solo se activan si algún día se añade la clase .dark a <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+}
+
 /* OpenDyslexic & Dyslexic-friendly accessibility font overrides */
 body[data-font="dyslexic"],
 .font-dyslexic {

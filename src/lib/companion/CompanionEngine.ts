@@ -24,6 +24,15 @@ export const STAGE_THRESHOLDS: Record<CompanionStage, number> = {
 
 export const STAGE_ORDER: CompanionStage[] = ['egg', 'sprout', 'bloom', 'glow', 'radiant'];
 
+/** Nombre de cada etapa tal y como lo ve el niño. */
+export const STAGE_LABELS: Record<CompanionStage, string> = {
+  egg: 'Huevo',
+  sprout: 'Brote',
+  bloom: 'Flor',
+  glow: 'Brillo',
+  radiant: 'Luz',
+};
+
 // ─────────────────────────────────────────
 // Bonding deltas per interaction type
 // ─────────────────────────────────────────

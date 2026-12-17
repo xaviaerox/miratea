@@ -21,6 +21,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - La IA de respaldo (Gemini) llamaba a `gemini-2.0-flash`, que Google ya ha retirado. Ahora usa `gemini-3.5-flash-lite` (configurable con el secreto `GEMINI_MODEL`), sin los parámetros que ya no se admiten, y descarta las partes de razonamiento interno de la respuesta. Edge Functions `companion-chat` y `decompose` desplegadas.
 - El saludo del chat quitaba las tildes de los rasgos de Lumi ("juguetn").
 - En modo oscuro, los mensajes de Lumi casi no se leían (contraste 1,3:1): 13 componentes usaban tonos `stone-150/250/750/850` que no existían en la paleta. Se han añadido a `globals.css` (contraste 5,7:1).
+- **MIRATEA es siempre clara.** Solo 9 componentes tenían variante oscura a medias y, con el sistema en modo oscuro, el cuento, el chat y las celebraciones salían como ventanas marrones sobre pantallas claras. Las clases `dark:` ya solo se activan con la clase `.dark` (que hoy no se usa).
+- Cuento para dormir: decía «sintiéndose Animado/a» y habría dicho «del Montañas del Esfuerzo». Ahora la emoción se cuenta con una frase neutra («con muchas ganas», «con calma»…), el artículo de cada mundo es correcto y el texto es más sencillo y más grande.
+- El chat mostraba la etapa de Lumi en inglés («ETAPA: RADIANT»). Ahora sale en español (Huevo, Brote, Flor, Brillo, Luz).
+- Registro emocional: «Enojado/a» pasa a «Enfadado/a» (español de España).
+- **Pedir premios desde la pantalla del niño:** al pulsar no aparecía ningún aviso (el mensaje existía pero ninguna pantalla lo mostraba), la lista de peticiones no se actualizaba y se podía pedir lo mismo muchas veces. Ahora el botón dice «Pedirlo», muestra «¡Pedido! Tu familia tiene que darle el visto bueno…», pasa a «Pedido ✓» y no deja repetir una petición pendiente.
+- **Tocar a Lumi no sumaba vínculo:** la app intentaba escribir en `companion_interactions`, que solo admite lectura, y cada intento acababa en error. Las interacciones de rutinas, registros y objetivos ya las suman los triggers; tocar a Lumi usa ahora la función `record_free_interaction` (máximo 10 al día). Migración `20261217220402_companion_free_interaction.sql`, ya aplicada.
 
 ## [1.9.0] - 2026-12-17 (Family Challenges Release)
 
